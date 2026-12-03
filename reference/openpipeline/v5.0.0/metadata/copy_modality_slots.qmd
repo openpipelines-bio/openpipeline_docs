@@ -1,0 +1,433 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "copy_modality_slots"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Metadata"
+description: "Copy items (.obs, .var, .layers, .obsm, .varm, .obsp, .varp, .uns) from a modality in a source MuData file into a modality in the input MuData file."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `copy_modality_slots`  
+Namespace: `metadata`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/metadata/copy_modality_slots)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/metadata/copy_modality_slots)
+
+:::
+
+::: {.ref-description}
+By default the source and input modalities must have identical .obs and
+.var index sets (ordering may differ; source is reindexed to match the
+input). With --allow_partial, the source's .obs/.var indices may be a
+strict subset of the input's; rows or columns of the input that are not
+represented in the source are filled with NaN for numeric slots and with
+the appropriate missing-value sentinel for DataFrame columns.
+
+Existing keys in the input are not overwritten by default. Use
+--allow_overwrite to allow overwriting (a warning is emitted for each
+overwritten key).
+
+Each slot argument restricts the copy to the named items. If a slot
+argument is not specified, every item present in the source modality but
+missing from the input modality is copied for that slot.
+:::
+
+## Argument groups
+
+### Inputs
+
+Arguments related to the input dataset, which is copied into.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+The input data to copy slots into. Should be a .h5mu file.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality to copy slots into.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::::
+
+### Source
+
+Arguments related to the source dataset, which is copied from.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--source`
+:::
+::: {.arg-desc role="cell"}
+The source data to copy slots from. Should be a .h5mu file.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"source.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--source_modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality in the source data to copy slots from. Defaults to
+the value of --modality.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--source_var_gene_names`
+:::
+::: {.arg-desc role="cell"}
+The name of the .var column in the source data containing gene names
+to match against the input .var index; when not provided, the source
+.var index is used. Useful when an upstream step has rewritten the
+source .var index (e.g. by sanitising gene names) and the original,
+input-compatible names are preserved in a column.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::::
+
+### Slots to copy
+
+Items to copy from the source modality into the input modality. Each
+argument restricts the copy to the named items. If an argument is not
+specified, every item present in the source modality but missing from
+the input modality is copied for that slot.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs`
+:::
+::: {.arg-desc role="cell"}
+.obs columns to copy. If not specified, all .obs columns present in
+the source but missing from the input are copied.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Example]{.arg-key} `"obs1"`, `"obs2"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--var`
+:::
+::: {.arg-desc role="cell"}
+.var columns to copy. If not specified, all .var columns present in
+the source but missing from the input are copied.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Example]{.arg-key} `"var1"`, `"var2"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--layers`
+:::
+::: {.arg-desc role="cell"}
+.layers keys to copy. If not specified, all .layers keys present in
+the source but missing from the input are copied.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Example]{.arg-key} `"layer1"`, `"layer2"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsm`
+:::
+::: {.arg-desc role="cell"}
+.obsm keys to copy. If not specified, all .obsm keys present in the
+source but missing from the input are copied.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Example]{.arg-key} `"obsm1"`, `"obsm2"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--varm`
+:::
+::: {.arg-desc role="cell"}
+.varm keys to copy. If not specified, all .varm keys present in the
+source but missing from the input are copied.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Example]{.arg-key} `"varm1"`, `"varm2"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsp`
+:::
+::: {.arg-desc role="cell"}
+.obsp keys to copy. If not specified, all .obsp keys present in the
+source but missing from the input are copied.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Example]{.arg-key} `"obsp1"`, `"obsp2"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--varp`
+:::
+::: {.arg-desc role="cell"}
+.varp keys to copy. If not specified, all .varp keys present in the
+source but missing from the input are copied.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Example]{.arg-key} `"varp1"`, `"varp2"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--uns`
+:::
+::: {.arg-desc role="cell"}
+.uns keys to copy. If not specified, all .uns keys present in the
+source but missing from the input are copied.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Example]{.arg-key} `"uns1"`, `"uns2"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::::
+
+### Options
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--allow_overwrite`
+:::
+::: {.arg-desc role="cell"}
+Allow overwriting keys that already exist in the input modality.
+By default the component raises an error if a key already exists;
+when enabled, existing keys are overwritten with a warning.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--allow_partial`
+:::
+::: {.arg-desc role="cell"}
+Allow the source's .obs/.var indices to be a strict subset of the
+input's. Rows or columns of the input that are not represented in
+the source are filled with missing values (NaN for numeric data;
+appropriate sentinel for DataFrame columns). By default the two
+index sets must be equal.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Output h5mu file (the input with slots copied from the source).
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+Compression format to use for the output AnnData and/or Mudata H5 files.
+By default no compression is applied.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Luke Zappia [{{< fa brands github >}}](https://github.com/lazappi) [{{< fa brands orcid >}}](https://orcid.org/0000-0001-7744-8565) [{{< fa brands linkedin >}}](https://linkedin.com/in/lazappi) (author)
+
+  * Jakub Majercik [{{< fa brands github >}}](https://github.com/jakubmajercik) [{{< fa brands linkedin >}}](https://linkedin.com/in/jakubmajercik) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/metadata/copy_modality_slots/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/metadata/copy_modality_slots);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/metadata/copy_modality_slots/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

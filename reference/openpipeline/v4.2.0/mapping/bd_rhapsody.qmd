@@ -7,7 +7,7 @@ toc: true
 namespace: "Mapping"
 description: "BD Rhapsody Sequence Analysis CWL pipeline v2.2.1"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -35,7 +35,6 @@ ATAC-Seq
 
 The CWL pipeline file is obtained by cloning 'https://bitbucket.org/CRSwDev/cwl' and removing all objects with class 'DockerRequirement' from the YAML.
 :::
-
 
 ## Argument groups
 

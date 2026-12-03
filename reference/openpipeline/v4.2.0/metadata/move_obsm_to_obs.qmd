@@ -7,7 +7,7 @@ toc: true
 namespace: "Metadata"
 description: "Move a matrix from .obsm to .obs. Newly created columns in .obs will be created from the .obsm key suffixed with an underscore and the name of the columns of the specified .obsm matrix."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `metadata`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/metadata/move_obsm_to_obs)
 
 :::
-
 
 ## Argument groups
 

@@ -7,7 +7,7 @@ toc: true
 namespace: "Filter"
 description: "Create an intersection between two or more modalities."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -30,7 +30,6 @@ Namespace: `filter`
 ::: {.ref-description}
 This component removes any observations which are not present in all modalities.
 :::
-
 
 ## Argument group
 

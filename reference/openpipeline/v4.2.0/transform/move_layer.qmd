@@ -7,7 +7,7 @@ toc: true
 namespace: "Transform"
 description: "Move a data matrix stored at the .layers or .X attributes in a MuData object to another layer."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `transform`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/transform/move_layer)
 
 :::
-
 
 ## Argument group
 

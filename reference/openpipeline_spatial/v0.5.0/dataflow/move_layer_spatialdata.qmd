@@ -27,9 +27,6 @@ Namespace: `dataflow`
 
 :::
 
-
-
-
 ## Argument groups
 
 ### Inputs

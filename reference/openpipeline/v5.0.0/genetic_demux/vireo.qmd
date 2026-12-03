@@ -1,0 +1,308 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "vireo"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Genetic demux"
+description: "Vireo is primarily designed for demultiplexing cells into donors by modelling of expressed alleles."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `vireo`  
+Namespace: `genetic_demux`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/genetic_demux/vireo)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/genetic_demux/vireo)
+
+:::
+
+## Argument groups
+
+### Input
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--cell_data`
+:::
+::: {.arg-desc role="cell"}
+The cell genotype file in VCF format or cellSNP folder with sparse matrices.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"cell_data.vcf"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_donor`
+:::
+::: {.arg-desc role="cell"}
+Number of donors to demultiplex; can be larger than provided in donor_file.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `2`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--vartrix_data`
+:::
+::: {.arg-desc role="cell"}
+The cell genotype files in vartrix outputs.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"path/to/vatrix_outputs"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--donor_file`
+:::
+::: {.arg-desc role="cell"}
+The donor genotype file in VCF format. Please filter the sample and region with bcftools first!
+:::
+::: {.arg-attrs role="cell"}
+`file`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--geno_tag`
+:::
+::: {.arg-desc role="cell"}
+The tag for donor genotype.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"PL"`
+
+[Choices]{.arg-key} `"GT"`, `"GP"`, `"PL"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--no_doublet`
+:::
+::: {.arg-desc role="cell"}
+If use, not checking doublets.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `false`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_init`
+:::
+::: {.arg-desc role="cell"}
+Number of random initializations, when GT needs to learn.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `50`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--extra_donor`
+:::
+::: {.arg-desc role="cell"}
+Number of extra donor in pre-cluster, when GT needs to learn.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--extra_donorMode`
+:::
+::: {.arg-desc role="cell"}
+Method for searching from extra donors. size: n_cell per donor; distance: GT distance between donors
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--force_learn_gt`
+:::
+::: {.arg-desc role="cell"}
+If use, treat donor GT as prior only.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `false`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--ase_mode`
+:::
+::: {.arg-desc role="cell"}
+If use, turn on SNP specific allelic ratio.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `false`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--no_plot`
+:::
+::: {.arg-desc role="cell"}
+If use, turn off plotting GT distance.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `false`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--rand_seed`
+:::
+::: {.arg-desc role="cell"}
+Seed for random initialization
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--cell_range`
+:::
+::: {.arg-desc role="cell"}
+Range of cells to process.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--call_ambient_rnas`
+:::
+::: {.arg-desc role="cell"}
+If use, detect ambient RNAs in each cell.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `false`
+:::
+::::
+:::::
+
+### Output
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Output directory
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"vireo"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Xichen Wu [{{< fa brands github >}}](https://github.com/wxicu) [{{< fa brands orcid >}}](https://orcid.org/0009-0008-2168-4508) [{{< fa brands linkedin >}}](https://linkedin.com/in/xichen-wu) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/genetic_demux/vireo/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/genetic_demux/vireo);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/genetic_demux/vireo/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

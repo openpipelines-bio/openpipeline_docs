@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/multiomics"
 description: "Performs neighborhood search, leiden clustering and run umap on an integrated embedding."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -45,8 +45,6 @@ flowchart TB
 ```
 
 *Dashed nodes are optional steps.*
-
-
 
 ## Argument groups
 

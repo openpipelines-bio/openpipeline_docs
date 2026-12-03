@@ -7,7 +7,7 @@ toc: true
 namespace: "Mapping"
 description: "Sort and (optionally) index alignments."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -35,7 +35,6 @@ An appropriate `@HD-SO` sort order header tag will be added or an existing one u
 Note that to generate an index file (by specifying `--output_bai`), the default coordinate sort must be used.
 Thus the `--sort_by_read_names` and `--sort_by <TAG>` options are incompatible with `--output_bai`.
 :::
-
 
 ## Argument groups
 

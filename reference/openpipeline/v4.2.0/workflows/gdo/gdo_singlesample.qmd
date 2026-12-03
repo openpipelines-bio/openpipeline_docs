@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/gdo"
 description: "Processing unimodal single-sample guide-derived oligonucleotide (GDO) data."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -37,8 +37,6 @@ flowchart TB
     style c_filter_do_filter fill:#e2f4e7,stroke:#2b8f52,color:#13201a
     style c_filter_filter_with_counts fill:#e2f4e7,stroke:#2b8f52,color:#13201a
 ```
-
-
 
 ## Argument groups
 

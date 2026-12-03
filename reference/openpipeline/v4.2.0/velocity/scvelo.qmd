@@ -7,7 +7,7 @@ toc: true
 namespace: "Velocity"
 description: ""
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,9 +26,6 @@ Namespace: `velocity`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/velocity/scvelo)
 
 :::
-
-
-
 
 ## Argument groups
 

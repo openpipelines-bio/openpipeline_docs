@@ -7,7 +7,7 @@ toc: true
 namespace: "Filter"
 description: "Remove a modality from a .h5mu file"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `filter`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/filter/remove_modality)
 
 :::
-
 
 ## Argument group
 

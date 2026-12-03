@@ -7,7 +7,7 @@ toc: true
 namespace: "Files"
 description: "Looks for files in a directory and turn it in a params file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `files`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/files/make_params)
 
 :::
-
 
 ## Argument group
 

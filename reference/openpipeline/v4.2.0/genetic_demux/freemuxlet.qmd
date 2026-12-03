@@ -7,7 +7,7 @@ toc: true
 namespace: "Genetic demux"
 description: "Freemuxlet is a software tool to deconvolute sample identity and identify multiplets when multiple samples are pooled by barcoded single cell sequencing. If external genotyping data is not available, the genotyping-free version demuxlet, freemuxlet, would be recommended."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `genetic_demux`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/genetic_demux/freemuxlet)
 
 :::
-
 
 ## Argument groups
 

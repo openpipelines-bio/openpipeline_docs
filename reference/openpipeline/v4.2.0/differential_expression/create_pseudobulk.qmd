@@ -7,7 +7,7 @@ toc: true
 namespace: "Differential expression"
 description: "Generation of pseudobulk samples from single-cell transcriptomics data, by aggregating raw gene expression counts from individual cells to create bulk-like expression profiles suitable for differential expression analysis with methods designed for bulk differential expression analysis. Note that this componentonly considers factors as explanatory variables, and excludes covariates from the analysis."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `differential_expression`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/differential_expression/create_pseudobulk)
 
 :::
-
 
 ## Argument groups
 

@@ -7,7 +7,7 @@ toc: true
 namespace: "Genetic demux"
 description: "Freebayes is a Bayesian genetic variant detector designed to find small polymorphisms, specifically SNPs."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `genetic_demux`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/genetic_demux/freebayes)
 
 :::
-
 
 ## Argument groups
 

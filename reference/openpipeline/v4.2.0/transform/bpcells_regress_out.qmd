@@ -7,7 +7,7 @@ toc: true
 namespace: "Transform"
 description: "Regress out the effects of confounding variables using a linear least squares regression model with BPCells."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `transform`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/transform/bpcells_regress_out)
 
 :::
-
 
 ## Argument group
 

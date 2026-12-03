@@ -7,7 +7,7 @@ toc: true
 namespace: "Metadata"
 description: "Add id of .obs. Also allows to make .obs_names (the .obs index) unique by prefixing the values with an unique id per .h5mu file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `metadata`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/metadata/add_id)
 
 :::
-
 
 ## Argument group
 

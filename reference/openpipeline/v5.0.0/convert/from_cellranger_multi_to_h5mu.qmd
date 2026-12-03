@@ -1,0 +1,196 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "from_cellranger_multi_to_h5mu"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Convert"
+description: "Converts the output from cellranger multi to a single .h5mu file. By default, will map the following library type names to modality names:"
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `from_cellranger_multi_to_h5mu`  
+Namespace: `convert`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/convert/from_cellranger_multi_to_h5mu)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/convert/from_cellranger_multi_to_h5mu)
+
+:::
+
+::: {.ref-description}
+- Gene Expression: rna
+  - Peaks: atac
+  - Antibody Capture: prot
+  - VDJ: vdj
+  - VDJ-T: vdj_t
+  - VDJ-B: vdj_b
+  - CRISPR Guide Capture: crispr
+  - Multiplexing Capture: hashing
+
+Other library types have their whitepace removed and dashes replaced by
+underscores to generate the modality name.
+
+Currently does not allow parsing the output from cell barcode demultiplexing.
+:::
+
+## Argument group
+
+### Arguments
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Input folder. Must contain the output from a cellranger multi run.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input_dir_containing_modalities"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Locations for the output files. Must contain a wildcard (*) character,
+which will be replaced with the sample name.
+:::
+::: {.arg-attrs role="cell"}
+List of `file`
+
+[Example]{.arg-key} `"*.h5mu"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--sample_csv`
+:::
+::: {.arg-desc role="cell"}
+CSV file describing the sample name per output file
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"samples.csv"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--uns_metrics`
+:::
+::: {.arg-desc role="cell"}
+Name of the .uns slot under which to QC metrics (if any).
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"metrics_cellranger"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_filtered_data`
+:::
+::: {.arg-desc role="cell"}
+If enabled, read the per-sample filtered count matrices
+(sample_filtered_feature_bc_matrix.h5)
+instead of the aggregated or per-sample raw count matrices
+(raw_feature_bc_matrix.h5 or sample_raw_feature_bc_matrix.h5).
+Note that Cell Ranger does not create per-sample raw count matrices when
+multiplexing with CMOs, because barcodes that do not contain a cell cannot
+be assigned to a sample. Requesting the raw count matrices of such an
+experiment is not supported and raises an error; use this flag to read the
+per-sample filtered count matrices instead.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+Compression format to use for the output AnnData and/or Mudata H5 files.
+By default no compression is applied.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Dries Schaumont [{{< fa brands github >}}](https://github.com/DriesSchaumont) [{{< fa brands orcid >}}](https://orcid.org/0000-0002-4389-0440) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/convert/from_cellranger_multi_to_h5mu/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/convert/from_cellranger_multi_to_h5mu);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/convert/from_cellranger_multi_to_h5mu/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

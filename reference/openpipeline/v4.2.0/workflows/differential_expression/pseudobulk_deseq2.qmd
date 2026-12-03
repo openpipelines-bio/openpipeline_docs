@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/differential expression"
 description: "Performs pseudobulk generation and subsequent differential expression analysis using DESeq2."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -48,8 +48,6 @@ flowchart TB
 ```
 
 *Dashed nodes are optional steps.*
-
-
 
 ## Argument groups
 

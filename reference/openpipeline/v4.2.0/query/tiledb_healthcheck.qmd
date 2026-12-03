@@ -7,7 +7,7 @@ toc: true
 namespace: "Query"
 description: "Checks if a provided location can be queried as a TileDB-SOMA database."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `query`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/query/tiledb_healthcheck)
 
 :::
-
 
 ## Argument group
 

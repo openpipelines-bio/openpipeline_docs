@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/qc"
 description: "A pipeline to add basic qc statistics to a MuData"
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -39,8 +39,6 @@ flowchart TB
 ```
 
 *Dashed nodes are optional steps.*
-
-
 
 ## Argument groups
 

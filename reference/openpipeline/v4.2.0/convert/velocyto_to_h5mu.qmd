@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Convert a velocyto loom file to a h5mu file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -31,7 +31,6 @@ Namespace: `convert`
 If an input h5mu file is also provided, the velocity
 h5ad object will get added to that h5mu instead.
 :::
-
 
 ## Argument groups
 

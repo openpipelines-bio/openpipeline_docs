@@ -1,0 +1,632 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "harmony_knn"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Workflows/annotation"
+description: "Cell type annotation workflow by performing harmony integration of reference and query dataset followed by KNN label transfer."
+type: "workflow"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `harmony_knn`  
+Namespace: `workflows/annotation`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/workflows/annotation/harmony_knn)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/workflows/annotation/harmony_knn)
+
+:::
+
+## Visualisation
+
+```{mermaid}
+flowchart TB
+    c_dataflow_concatenate_h5mu[\concatenate_h5mu/]
+    c_dataflow_merge[\merge/]
+    c_dataflow_split_h5mu[/split_h5mu\]
+    c_dataflow_split_modalities[/split_modalities\]
+    c_dimred_pca["pca"]
+    c_feature_annotation_align_query_reference["align_query_reference"]
+    c_feature_annotation_highly_variable_features_scanpy["highly_variable_features_scanpy"]
+    c_labels_transfer_knn["knn"]
+    c_preprocessing_highly_variable_genes["highly_variable_genes"]
+    c_preprocessing_pca["pca"]
+    c_transform_delete_layer["delete_layer"]
+    c_workflows_integration_harmony_leiden["harmony_leiden"]
+    c_dataflow_concatenate_h5mu --> c_preprocessing_highly_variable_genes
+    c_dataflow_split_h5mu --> c_labels_transfer_knn
+    c_dataflow_split_modalities --> c_dataflow_concatenate_h5mu
+    c_dataflow_split_modalities --> c_dataflow_merge
+    c_dimred_pca --> c_transform_delete_layer
+    c_feature_annotation_align_query_reference --> c_dataflow_split_modalities
+    c_feature_annotation_highly_variable_features_scanpy --> c_preprocessing_pca
+    c_labels_transfer_knn --> c_dataflow_merge
+    c_preprocessing_highly_variable_genes --> c_feature_annotation_highly_variable_features_scanpy
+    c_preprocessing_pca --> c_dimred_pca
+    c_transform_delete_layer --> c_workflows_integration_harmony_leiden
+    c_workflows_integration_harmony_leiden --> c_dataflow_split_h5mu
+    style c_dataflow_concatenate_h5mu fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_dataflow_merge fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_dataflow_split_h5mu fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_dataflow_split_modalities fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_dimred_pca fill:#f2f6f3,stroke:#8ba295,stroke-dasharray:5 3,color:#566b5f
+    style c_feature_annotation_align_query_reference fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_feature_annotation_highly_variable_features_scanpy fill:#f2f6f3,stroke:#8ba295,stroke-dasharray:5 3,color:#566b5f
+    style c_labels_transfer_knn fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_preprocessing_highly_variable_genes fill:#f2f6f3,stroke:#8ba295,stroke-dasharray:5 3,color:#566b5f
+    style c_preprocessing_pca fill:#f2f6f3,stroke:#8ba295,stroke-dasharray:5 3,color:#566b5f
+    style c_transform_delete_layer fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_workflows_integration_harmony_leiden fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+```
+
+*Dashed nodes are optional steps.*  
+*Trapezoids split or combine data.*
+
+## Argument groups
+
+### Query Input
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--id`
+:::
+::: {.arg-desc role="cell"}
+ID of the sample.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"foo"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Input dataset consisting of the (unlabeled) query observations. The dataset is expected to be pre-processed in the same way as --reference.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality to process. Should match the modality of the --reference dataset.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_layer`
+:::
+::: {.arg-desc role="cell"}
+The layer of the input dataset to process if .X is not to be used. Should contain log normalized counts.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obs_batch_label`
+:::
+::: {.arg-desc role="cell"}
+The .obs field in the input (query) dataset containing the batch labels.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"sample"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_var_gene_names`
+:::
+::: {.arg-desc role="cell"}
+The .var field in the input (query) dataset containing gene names; if not provided, the .var index will be used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_reference_gene_overlap`
+:::
+::: {.arg-desc role="cell"}
+The minimum number of genes present in both the reference and query datasets.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `100`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--overwrite_existing_key`
+:::
+::: {.arg-desc role="cell"}
+If provided, will overwrite existing fields in the input dataset when data are copied during the reference alignment process.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::::
+
+### Reference input
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference`
+:::
+::: {.arg-desc role="cell"}
+Reference dataset consisting of the labeled observations to train the KNN classifier on. The dataset is expected to be pre-processed in the same way as the --input query dataset.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"reference.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference_layer`
+:::
+::: {.arg-desc role="cell"}
+The layer of the reference dataset to process if .X is not to be used. Should contain log normalized counts.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference_obs_target`
+:::
+::: {.arg-desc role="cell"}
+The `.obs` key of the target cell type labels to transfer.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"cell_type"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference_var_gene_names`
+:::
+::: {.arg-desc role="cell"}
+The .var field in the reference dataset containing gene names; if not provided, the .var index will be used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference_obs_batch_label`
+:::
+::: {.arg-desc role="cell"}
+The .obs field in the reference dataset containing the batch labels.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"sample"`
+:::
+::::
+:::::
+
+### HVG subset arguments
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_hvg`
+:::
+::: {.arg-desc role="cell"}
+Number of highly variable genes to subset for.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `2000`
+:::
+::::
+:::::
+
+### PCA options
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--pca_num_components`
+:::
+::: {.arg-desc role="cell"}
+Number of principal components to compute. Defaults to 50, or 1 - minimum dimension size of selected representation.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Example]{.arg-key} `25`
+:::
+::::
+:::::
+
+### Harmony integration options
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--harmony_theta`
+:::
+::: {.arg-desc role="cell"}
+Diversity clustering penalty parameter. Can be set as a single value for all batch observations or as multiple values, one for each observation in the batches defined by --input_obs_batch_label. theta=0 does not encourage any diversity. Larger values of theta result in more diverse clusters."
+:::
+::: {.arg-attrs role="cell"}
+List of `double`
+
+[Default]{.arg-key} `2.0`
+
+[Min]{.arg-key} `0.0`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::::
+
+### Leiden clustering options
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--leiden_resolution`
+:::
+::: {.arg-desc role="cell"}
+Control the coarseness of the clustering. Higher values lead to more clusters.
+:::
+::: {.arg-attrs role="cell"}
+List of `double`
+
+[Default]{.arg-key} `1.0`
+
+[Min]{.arg-key} `0.0`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::::
+
+### Neighbor classifier arguments
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--knn_weights`
+:::
+::: {.arg-desc role="cell"}
+Weight function used in prediction. Possible values are:
+`uniform` (all points in each neighborhood are weighted equally) or
+`distance` (weight points by the inverse of their distance)
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"uniform"`
+
+[Choices]{.arg-key} `"uniform"`, `"distance"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--knn_n_neighbors`
+:::
+::: {.arg-desc role="cell"}
+The number of neighbors to use in k-neighbor graph structure used for fast approximate nearest neighbor search with PyNNDescent.
+Larger values will result in more accurate search results at the cost of computation time.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `15`
+
+[Min]{.arg-key} `5`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+The annotated output .h5mu file.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obs_predictions`
+:::
+::: {.arg-desc role="cell"}
+In which `.obs` slots to store the predicted cell labels.
+If provided, must have the same length as `--reference_obs_targets`.
+If empty, will default to the `reference_obs_targets` combined with the `"_pred"` suffix.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obs_probability`
+:::
+::: {.arg-desc role="cell"}
+In which `.obs` slots to store the probability of the predictions.
+If provided, must have the same length as `--reference_obs_targets`.
+If empty, will default to the `reference_obs_targets` combined with the `"_probability"` suffix.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obsm_integrated`
+:::
+::: {.arg-desc role="cell"}
+In which .obsm slot to store the integrated embedding.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_integrated_harmony"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+The compression format to be used on the output h5mu object.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+### Compute
+
+Options controlling which implementation of each step runs.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--device_type`
+:::
+::: {.arg-desc role="cell"}
+Which implementation to use for the steps that have both a CPU and a GPU
+variant (normalization, log1p, scaling, highly variable features, PCA,
+neighbors, BBKNN, Harmony, Leiden clustering and UMAP):
+
+  * `cpu` (default): the scanpy implementation.
+  * `gpu`: the rapids-singlecell implementation from the
+    `openpipeline_rapids` package.
+
+Selecting `gpu` requires a CUDA-capable NVIDIA GPU on every executor that
+runs a GPU-labelled process; there is no automatic fallback to CPU. The
+GPU processes also need the container runtime to be given access to the
+devices, which is done by adding `-c src/workflows/utils/gpu.config` to
+the Nextflow command.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cpu"`
+
+[Choices]{.arg-key} `"cpu"`, `"gpu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--managed_memory`
+:::
+::: {.arg-desc role="cell"}
+Only used with `--device_type gpu`. Allocate GPU memory with RMM managed
+memory from the start. Managed memory lets data that does not fit in VRAM
+spill to host RAM, at the cost of speed. By default, each GPU step runs
+with regular GPU memory and only switches to managed memory, retrying
+once, if the GPU runs out of memory.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Dorien Roosen [{{< fa brands github >}}](https://github.com/dorien-er) [{{< fa brands orcid >}}](https://orcid.org/0000-0002-6261-8151) [{{< fa brands linkedin >}}](https://linkedin.com/in/dorien-roosen) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/workflows/annotation/harmony_knn/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/workflows/annotation/harmony_knn);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/workflows/annotation/harmony_knn/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

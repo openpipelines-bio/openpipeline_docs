@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/ingestion"
 description: "Build a transcriptomics reference into one of many formats."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -48,8 +48,6 @@ flowchart TB
 ```
 
 *Dashed nodes are optional steps.*
-
-
 
 ## Argument groups
 

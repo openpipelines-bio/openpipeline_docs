@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Converts an h5mu file into a Seurat file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -36,7 +36,6 @@ Restrictions:
   - Feature names with underscores ('_') are automatically replaced with dashes ('-')
   - Seurat does not support global variables metadata /var.
 :::
-
 
 ## Argument group
 

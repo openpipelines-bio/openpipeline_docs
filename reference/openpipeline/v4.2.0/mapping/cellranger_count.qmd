@@ -7,7 +7,7 @@ toc: true
 namespace: "Mapping"
 description: "Align fastq files using Cell Ranger count."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `mapping`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/mapping/cellranger_count)
 
 :::
-
 
 ## Argument groups
 

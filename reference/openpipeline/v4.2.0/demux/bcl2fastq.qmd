@@ -7,7 +7,7 @@ toc: true
 namespace: "Demux"
 description: "Convert bcl files to fastq files using bcl2fastq."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `demux`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/demux/bcl2fastq)
 
 :::
-
 
 ## Argument group
 

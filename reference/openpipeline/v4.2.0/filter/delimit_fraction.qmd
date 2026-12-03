@@ -7,7 +7,7 @@ toc: true
 namespace: "Filter"
 description: "Turns a column containing values between 0 and 1 into a boolean column based on thresholds."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `filter`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/filter/delimit_fraction)
 
 :::
-
 
 ## Argument groups
 

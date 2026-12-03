@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/integration"
 description: "Run totalVI integration by mapping the query dataset to a reference, followed by neighbour calculations, leiden clustering and run umap on the result."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -37,8 +37,6 @@ flowchart TB
     style c_integrate_totalvi_scarches fill:#e2f4e7,stroke:#2b8f52,color:#13201a
     style c_workflows_multiomics_neighbors_leiden_umap fill:#e2f4e7,stroke:#2b8f52,color:#13201a
 ```
-
-
 
 ## Argument groups
 
