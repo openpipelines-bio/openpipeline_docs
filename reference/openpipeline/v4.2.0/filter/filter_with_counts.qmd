@@ -7,7 +7,7 @@ toc: true
 namespace: "Filter"
 description: "Filter scRNA-seq data based on the primary QC metrics. This is based on both the UMI counts, the gene counts and the mitochondrial genes (genes starting with mt/MT)."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `filter`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/filter/filter_with_counts)
 
 :::
-
 
 ## Argument groups
 

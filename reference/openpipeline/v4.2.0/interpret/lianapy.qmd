@@ -7,7 +7,7 @@ toc: true
 namespace: "Interpret"
 description: "Performs LIANA integration based as described in https://github.com/saezlab/liana-py"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `interpret`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/interpret/lianapy)
 
 :::
-
 
 ## Argument group
 

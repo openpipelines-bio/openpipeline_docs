@@ -1,0 +1,463 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "decontx_remove_background"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Correction"
+description: "DecontX is a Bayesian method to estimate and remove contamination in individual cells. DecontX assumes the observed expression of a cell is a mixture of counts from two multinomial distributions: (1) a distribution of native transcript counts from the cell's actual population and (2) a distribution of contaminating transcript counts from all other cell populations captured in the assay."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `decontx_remove_background`  
+Namespace: `correction`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/correction/decontx_remove_background)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/correction/decontx_remove_background)
+
+:::
+
+::: {.ref-description}
+Campbell et al. 2020, Genome Biology
+:::
+
+## Argument groups
+
+### Inputs
+
+Input dataset arguments
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+A .h5mu file containing a matrix of counts. Cells in each batch will be subsetted and
+converted to a sparse matrix before analysis. This object should only contain filtered
+cells after cell calling. Empty cell barcodes (low expression droplets before cell
+calling) are not needed to run DecontX.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality to process.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_layer`
+:::
+::: {.arg-desc role="cell"}
+The layer in the input data to use as the counts matrix (assayName). If not provided, .X is used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obs_clusters`
+:::
+::: {.arg-desc role="cell"}
+The name of the .obs column containing cell cluster labels (z). If not provided, PCA
+will be used to reduce the dimensionality of the dataset initially, UMAP will be used to
+further reduce the dataset to 2 dimensions, and dbscan will be used to identify clusters
+of broad cell types.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obs_batch`
+:::
+::: {.arg-desc role="cell"}
+The name of the .obs column containing batch labels for cells. If batch labels are
+supplied, DecontX is run on cells from each batch separately. Cells run in different
+channels or assays should be considered different batches.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::::
+
+### Background
+
+Arguments related to the (optional) empty droplet background dataset.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--background`
+:::
+::: {.arg-desc role="cell"}
+A .h5mu file containing a matrix of counts from empty droplets, with the same data
+format as --input. When supplied, the empirical distribution of transcripts from these
+empty droplets will be used as the contamination distribution.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"background.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--background_layer`
+:::
+::: {.arg-desc role="cell"}
+The layer in the background data to use as the counts matrix (bgAssayName). If not
+provided, the value of --input_layer is used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--background_obs_batch`
+:::
+::: {.arg-desc role="cell"}
+The name of the .obs column in the background data containing batch labels (bgBatch).
+Its unique values should be the same as those in --input_obs_batch, such that each batch
+of cells has its corresponding batch of empty droplets as background.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::::
+
+### Arguments
+
+Arguments related to the DecontX algorithm.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_iter`
+:::
+::: {.arg-desc role="cell"}
+Maximum iterations of the EM algorithm.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `500`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--delta`
+:::
+::: {.arg-desc role="cell"}
+Vector of length 2. Concentration parameters for the Dirichlet prior for the
+contamination in each cell. The first element is the prior for the native counts while
+the second element is the prior for the contamination counts. These essentially act as
+pseudocounts for the native and contamination in each cell. If --estimate_delta is true,
+this is only used to produce a random sample of proportions for an initial value of
+contamination in each cell; delta is then updated in each iteration. If
+--estimate_delta is false, delta is fixed with these values for the entire inference
+procedure. Fixing delta and setting a high number in the second element will force
+DecontX to be more aggressive and estimate higher levels of contamination at the expense
+of potentially removing native expression.
+:::
+::: {.arg-attrs role="cell"}
+List of `double`
+
+[Default]{.arg-key} `10.0`, `10.0`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--estimate_delta`
+:::
+::: {.arg-desc role="cell"}
+Whether to update delta at each iteration. Set to false to keep delta fixed at the
+--delta values for the entire inference procedure.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--convergence`
+:::
+::: {.arg-desc role="cell"}
+The EM algorithm will be stopped if the maximum difference in the contamination
+estimates between the previous and current iterations is less than this.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.001`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--iter_log_lik`
+:::
+::: {.arg-desc role="cell"}
+Calculate log likelihood every --iter_log_lik iterations.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `10`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--var_genes`
+:::
+::: {.arg-desc role="cell"}
+The number of variable genes to use in dimensionality reduction before clustering.
+Variability is calculated using the modelGeneVar function from the 'scran' package.
+Used only when --input_obs_clusters is not provided.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `5000`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--dbscan_eps`
+:::
+::: {.arg-desc role="cell"}
+The clustering resolution parameter used in 'dbscan' to estimate broad cell clusters.
+Used only when --input_obs_clusters is not provided.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `1.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--seed`
+:::
+::: {.arg-desc role="cell"}
+Seed for reproducibility.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--logfile`
+:::
+::: {.arg-desc role="cell"}
+If provided, log messages will be redirected to this file instead of stdout.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--verbose`
+:::
+::: {.arg-desc role="cell"}
+Whether to print log messages. Use this flag to disable log messages.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `false`
+:::
+::::
+:::::
+
+### Outputs
+
+Output arguments.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Output h5mu file, with contamination estimated and removed.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_layer`
+:::
+::: {.arg-desc role="cell"}
+Name of the layer to store the decontaminated counts matrix in.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"decontx_counts"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obs_contamination`
+:::
+::: {.arg-desc role="cell"}
+Name of the .obs column to store the estimated contamination proportion per cell in.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"decontx_contamination"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obs_clusters`
+:::
+::: {.arg-desc role="cell"}
+Name of the .obs column to store the cell cluster labels used by DecontX in (either
+passed through from --input_obs_clusters or estimated internally).
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"decontx_clusters"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+Compression format to use for the output AnnData and/or Mudata H5 files.
+By default no compression is applied.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/correction/decontx_remove_background/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/correction/decontx_remove_background);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/correction/decontx_remove_background/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

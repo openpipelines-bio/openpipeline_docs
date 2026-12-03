@@ -1,0 +1,740 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "totalvi_scarches_leiden"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Workflows/integration"
+description: "Run totalVI integration by mapping the query dataset to a reference, followed by neighbour calculations, leiden clustering and run umap on the result."
+type: "workflow"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `totalvi_scarches_leiden`  
+Namespace: `workflows/integration`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/workflows/integration/totalvi_scarches_leiden)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/workflows/integration/totalvi_scarches_leiden)
+
+:::
+
+## Visualisation
+
+```{mermaid}
+flowchart TB
+    c_integrate_totalvi_scarches["totalvi_scarches"]
+    c_workflows_multiomics_neighbors_leiden_umap["neighbors_leiden_umap"]
+    c_integrate_totalvi_scarches --> c_workflows_multiomics_neighbors_leiden_umap
+    style c_integrate_totalvi_scarches fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_workflows_multiomics_neighbors_leiden_umap fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+```
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--id`
+:::
+::: {.arg-desc role="cell"}
+ID of the sample.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"foo"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Path to the sample.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"dataset.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--layer`
+:::
+::: {.arg-desc role="cell"}
+use specified layer for expression values instead of the .X object from the modality.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality to process.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--prot_modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality to process.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"prot"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference`
+:::
+::: {.arg-desc role="cell"}
+Input h5mu file with reference data to train the TOTALVI model.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Destination path to the output.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference_model_path`
+:::
+::: {.arg-desc role="cell"}
+Directory with the reference model. If not exists, trained model will be saved there
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Default]{.arg-key} `"totalvi_model_reference"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--query_model_path`
+:::
+::: {.arg-desc role="cell"}
+Directory, where the query model will be saved
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Default]{.arg-key} `"totalvi_model_query"`
+:::
+::::
+:::::
+
+### General TotalVI Options
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_batch`
+:::
+::: {.arg-desc role="cell"}
+.Obs column name discriminating between your batches.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"sample_id"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_size_factor`
+:::
+::: {.arg-desc role="cell"}
+Key in adata.obs for size factor information. Instead of using library size as a size factor,
+the provided size factor column will be used as offset in the mean of the likelihood.
+Assumed to be on linear scale.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_categorical_covariate`
+:::
+::: {.arg-desc role="cell"}
+Keys in adata.obs that correspond to categorical data. These covariates can be added in
+addition to the batch covariate and are also treated as nuisance factors
+(i.e., the model tries to minimize their effects on the latent space).
+Thus, these should not be used for biologically-relevant factors that you do _not_ want to correct for.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_continuous_covariate`
+:::
+::: {.arg-desc role="cell"}
+Keys in adata.obs that correspond to continuous data. These covariates can be added in
+addition to the batch covariate and are also treated as nuisance factors
+(i.e., the model tries to minimize their effects on the latent space). Thus, these should not be
+used for biologically-relevant factors that you do _not_ want to correct for.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_epochs`
+:::
+::: {.arg-desc role="cell"}
+Number of passes through the dataset
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `400`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_query_epochs`
+:::
+::: {.arg-desc role="cell"}
+Number of passes through the dataset, when fine-tuning model for query
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `200`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--weight_decay`
+:::
+::: {.arg-desc role="cell"}
+Weight decay, when fine-tuning model for query
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--force_retrain`
+:::
+::: {.arg-desc role="cell"}
+If true, retrain the model and save it to reference_model_path
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--var_input`
+:::
+::: {.arg-desc role="cell"}
+Boolean .var column to subset data with (e.g. containing highly variable genes). By default, do not subset genes.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::::
+
+### TotalVI integration options RNA
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--rna_reference_modality`
+:::
+::: {.arg-desc role="cell"}
+
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--rna_obsm_output`
+:::
+::: {.arg-desc role="cell"}
+In which .obsm slot to store the normalized RNA from TOTALVI.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_totalvi"`
+:::
+::::
+:::::
+
+### TotalVI integration options ADT
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--prot_reference_modality`
+:::
+::: {.arg-desc role="cell"}
+Name of the modality containing proteins in the reference
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"prot"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--prot_obsm_output`
+:::
+::: {.arg-desc role="cell"}
+In which .obsm slot to store the normalized protein data from TOTALVI.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_totalvi"`
+:::
+::::
+:::::
+
+### Neighbour calculation RNA
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--rna_uns_neighbors`
+:::
+::: {.arg-desc role="cell"}
+In which .uns slot to store various neighbor output objects.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"totalvi_integration_neighbors"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--rna_obsp_neighbor_distances`
+:::
+::: {.arg-desc role="cell"}
+In which .obsp slot to store the distance matrix between the resulting neighbors.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"totalvi_integration_distances"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--rna_obsp_neighbor_connectivities`
+:::
+::: {.arg-desc role="cell"}
+In which .obsp slot to store the connectivities matrix between the resulting neighbors.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"totalvi_integration_connectivities"`
+:::
+::::
+:::::
+
+### Neighbour calculation ADT
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--prot_uns_neighbors`
+:::
+::: {.arg-desc role="cell"}
+In which .uns slot to store various neighbor output objects.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"totalvi_integration_neighbors"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--prot_obsp_neighbor_distances`
+:::
+::: {.arg-desc role="cell"}
+In which .obsp slot to store the distance matrix between the resulting neighbors.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"totalvi_integration_distances"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--prot_obsp_neighbor_connectivities`
+:::
+::: {.arg-desc role="cell"}
+In which .obsp slot to store the connectivities matrix between the resulting neighbors.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"totalvi_integration_connectivities"`
+:::
+::::
+:::::
+
+### Clustering options RNA
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--rna_obs_cluster`
+:::
+::: {.arg-desc role="cell"}
+Prefix for the .obs keys under which to add the cluster labels. Newly created columns in .obs will
+be created from the specified value for '--obs_cluster' suffixed with an underscore and one of the resolutions
+resolutions specified in '--leiden_resolution'.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"totalvi_integration_leiden"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--rna_leiden_resolution`
+:::
+::: {.arg-desc role="cell"}
+Control the coarseness of the clustering. Higher values lead to more clusters.
+:::
+::: {.arg-attrs role="cell"}
+List of `double`
+
+[Default]{.arg-key} `1.0`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::::
+
+### Clustering options ADT
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--prot_obs_cluster`
+:::
+::: {.arg-desc role="cell"}
+Prefix for the .obs keys under which to add the cluster labels. Newly created columns in .obs will
+be created from the specified value for '--obs_cluster' suffixed with an underscore and one of the resolutions
+resolutions specified in '--leiden_resolution'.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"totalvi_integration_leiden"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--prot_leiden_resolution`
+:::
+::: {.arg-desc role="cell"}
+Control the coarseness of the clustering. Higher values lead to more clusters.
+:::
+::: {.arg-attrs role="cell"}
+List of `double`
+
+[Default]{.arg-key} `1.0`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::::
+
+### Umap options
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsm_umap`
+:::
+::: {.arg-desc role="cell"}
+In which .obsm slot to store the resulting UMAP embedding.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_totalvi_umap"`
+:::
+::::
+:::::
+
+### Compute
+
+Options controlling which implementation of each step runs.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--device_type`
+:::
+::: {.arg-desc role="cell"}
+Which implementation to use for the steps that have both a CPU and a GPU
+variant (normalization, log1p, scaling, highly variable features, PCA,
+neighbors, BBKNN, Harmony, Leiden clustering and UMAP):
+
+  * `cpu` (default): the scanpy implementation.
+  * `gpu`: the rapids-singlecell implementation from the
+    `openpipeline_rapids` package.
+
+Selecting `gpu` requires a CUDA-capable NVIDIA GPU on every executor that
+runs a GPU-labelled process; there is no automatic fallback to CPU. The
+GPU processes also need the container runtime to be given access to the
+devices, which is done by adding `-c src/workflows/utils/gpu.config` to
+the Nextflow command.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cpu"`
+
+[Choices]{.arg-key} `"cpu"`, `"gpu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--managed_memory`
+:::
+::: {.arg-desc role="cell"}
+Only used with `--device_type gpu`. Allocate GPU memory with RMM managed
+memory from the start. Managed memory lets data that does not fit in VRAM
+spill to host RAM, at the cost of speed. By default, each GPU step runs
+with regular GPU memory and only switches to managed memory, retrying
+once, if the GPU runs out of memory.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Dries Schaumont [{{< fa brands github >}}](https://github.com/DriesSchaumont) [{{< fa brands orcid >}}](https://orcid.org/0000-0002-4389-0440) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/workflows/integration/totalvi_scarches_leiden/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/workflows/integration/totalvi_scarches_leiden);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/workflows/integration/totalvi_scarches_leiden/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

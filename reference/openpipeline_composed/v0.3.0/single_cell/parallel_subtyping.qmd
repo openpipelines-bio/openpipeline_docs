@@ -75,8 +75,6 @@ flowchart TB
 
 *Trapezoids split or combine data.*
 
-
-
 ## Argument groups
 
 ### Inputs

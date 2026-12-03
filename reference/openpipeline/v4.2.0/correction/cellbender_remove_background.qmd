@@ -7,7 +7,7 @@ toc: true
 namespace: "Correction"
 description: "Eliminating technical artifacts from high-throughput single-cell RNA sequencing data."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -34,7 +34,6 @@ will be added in the future. A quick start tutorial can be found here.
 
 Fleming et al. 2022, bioRxiv.
 :::
-
 
 ## Argument groups
 

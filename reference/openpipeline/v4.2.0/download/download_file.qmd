@@ -7,7 +7,7 @@ toc: true
 namespace: "Download"
 description: "Download a file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `download`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/download/download_file)
 
 :::
-
 
 ## Argument group
 

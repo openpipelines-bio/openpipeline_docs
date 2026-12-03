@@ -7,7 +7,7 @@ toc: true
 namespace: "Filter"
 description: "Filter a MuData object based on gene names using a regex."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `filter`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/filter/filter_with_pattern)
 
 :::
-
 
 ## Argument groups
 

@@ -7,7 +7,7 @@ toc: true
 namespace: "Mapping"
 description: "Convert the output of `multi_star` to a h5mu."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `mapping`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/mapping/multi_star_to_h5mu)
 
 :::
-
 
 ## Argument group
 

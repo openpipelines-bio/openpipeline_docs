@@ -7,7 +7,7 @@ toc: true
 namespace: "Labels transfer"
 description: "This component performs label transfer from reference to query using a K-Neirest Neighbors classifier."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `labels_transfer`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/labels_transfer/knn)
 
 :::
-
 
 ## Argument groups
 

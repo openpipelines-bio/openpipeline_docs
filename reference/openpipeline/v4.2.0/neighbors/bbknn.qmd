@@ -7,7 +7,7 @@ toc: true
 namespace: "Neighbors"
 description: "BBKNN network generation"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `neighbors`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/neighbors/bbknn)
 
 :::
-
 
 ## Argument group
 

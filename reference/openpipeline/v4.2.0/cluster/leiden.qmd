@@ -7,7 +7,7 @@ toc: true
 namespace: "Cluster"
 description: "Cluster cells using the [Leiden algorithm] [Traag18] implemented in the [Scanpy framework] [Wolf18]. Leiden is an improved version of the [Louvain algorithm] [Blondel08]. It has been proposed for single-cell analysis by [Levine15] [Levine15]. This requires having ran `neighbors/find_neighbors` or `neighbors/bbknn` first."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -33,7 +33,6 @@ Namespace: `cluster`
 [Traag18]: Traag et al. (2018), From Louvain to Leiden: guaranteeing well-connected communities arXiv.
 [Wolf18]: Wolf et al. (2018), Scanpy: large-scale single-cell gene expression data analysis, Genome Biology.
 :::
-
 
 ## Argument group
 

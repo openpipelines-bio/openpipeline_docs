@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/multiomics"
 description: "A pipeline to analyse multiple multiomics samples."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -56,8 +56,6 @@ flowchart TB
 ```
 
 *Trapezoids split or combine data.*
-
-
 
 ## Argument groups
 

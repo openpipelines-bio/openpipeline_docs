@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/multiomics"
 description: "A pipeline to analyse a single multiomics sample."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -57,8 +57,6 @@ flowchart TB
 
 *Dashed nodes are optional steps.*  
 *Trapezoids split or combine data.*
-
-
 
 ## Argument groups
 

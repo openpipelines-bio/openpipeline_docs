@@ -7,7 +7,7 @@ toc: true
 namespace: "Qc"
 description: "Add basic quality control metrics to an .h5mu file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -45,7 +45,6 @@ Var metrics (name in this component -> name in scanpy):
     - pct_of_counts_in_top_{top_n_vars}_vars -> pct_{expr_type}_in_top_{n}_{var_type}
     - total_counts -> total_{expr_type}
 :::
-
 
 ## Argument groups
 

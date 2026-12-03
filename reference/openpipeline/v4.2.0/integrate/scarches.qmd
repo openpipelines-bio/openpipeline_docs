@@ -7,7 +7,7 @@ toc: true
 namespace: "Integrate"
 description: "Performs reference mapping with scArches"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `integrate`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/integrate/scarches)
 
 :::
-
 
 ## Argument groups
 

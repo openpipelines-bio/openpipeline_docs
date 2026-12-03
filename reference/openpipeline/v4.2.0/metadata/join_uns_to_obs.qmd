@@ -7,7 +7,7 @@ toc: true
 namespace: "Metadata"
 description: "Join a data frame of length 1 (1 row index value) in .uns containing metadata to the .obs of a mudata file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `metadata`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/metadata/join_uns_to_obs)
 
 :::
-
 
 ## Argument group
 

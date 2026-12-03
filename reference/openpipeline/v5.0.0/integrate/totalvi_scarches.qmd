@@ -1,0 +1,400 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "totalvi_scarches"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Integrate"
+description: "Performs totalVI integration by mapping the query dataset to a reference dataset or model."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `totalvi_scarches`  
+Namespace: `integrate`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/integrate/totalvi_scarches)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/integrate/totalvi_scarches)
+
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Input h5mu file with query data to integrate with reference.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference`
+:::
+::: {.arg-desc role="cell"}
+Input h5mu file with reference data to train the TOTALVI model.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--force_retrain`
+:::
+::: {.arg-desc role="cell"}
+If true, retrain the model and save it to reference_model_path
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--query_modality`
+:::
+::: {.arg-desc role="cell"}
+
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--query_proteins_modality`
+:::
+::: {.arg-desc role="cell"}
+Name of the modality in the input (query) h5mu file containing protein data
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference_modality`
+:::
+::: {.arg-desc role="cell"}
+
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference_proteins_modality`
+:::
+::: {.arg-desc role="cell"}
+Name of the modality containing proteins in the reference
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"prot"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_layer`
+:::
+::: {.arg-desc role="cell"}
+Input layer to use. If None, X is used
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_batch`
+:::
+::: {.arg-desc role="cell"}
+Column name discriminating between your batches.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"sample_id"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_size_factor`
+:::
+::: {.arg-desc role="cell"}
+Key in adata.obs for size factor information. Instead of using library size as a size factor,
+the provided size factor column will be used as offset in the mean of the likelihood.
+Assumed to be on linear scale.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_categorical_covariate`
+:::
+::: {.arg-desc role="cell"}
+Keys in adata.obs that correspond to categorical data. These covariates can be added in
+addition to the batch covariate and are also treated as nuisance factors
+(i.e., the model tries to minimize their effects on the latent space).
+Thus, these should not be used for biologically-relevant factors that you do _not_ want to correct for.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_continuous_covariate`
+:::
+::: {.arg-desc role="cell"}
+Keys in adata.obs that correspond to continuous data. These covariates can be added in
+addition to the batch covariate and are also treated as nuisance factors
+(i.e., the model tries to minimize their effects on the latent space). Thus, these should not be
+used for biologically-relevant factors that you do _not_ want to correct for.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--var_input`
+:::
+::: {.arg-desc role="cell"}
+.var column containing highly variable genes. By default, do not subset genes.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Output h5mu file.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsm_output`
+:::
+::: {.arg-desc role="cell"}
+In which .obsm slot to store the resulting integrated embedding.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_integrated_totalvi"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsm_normalized_rna_output`
+:::
+::: {.arg-desc role="cell"}
+In which .obsm slot to store the normalized RNA from TOTALVI.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_totalvi_normalized_rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsm_normalized_protein_output`
+:::
+::: {.arg-desc role="cell"}
+In which .obsm slot to store the normalized protein data from TOTALVI.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_totalvi_normalized_protein"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference_model_path`
+:::
+::: {.arg-desc role="cell"}
+Directory with the reference model. If not exists, trained model will be saved there
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Default]{.arg-key} `"totalvi_model_reference"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--query_model_path`
+:::
+::: {.arg-desc role="cell"}
+Directory, where the query model will be saved
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Default]{.arg-key} `"totalvi_model_query"`
+:::
+::::
+:::::
+
+### Learning parameters
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_epochs`
+:::
+::: {.arg-desc role="cell"}
+Number of passes through the dataset
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `400`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_query_epochs`
+:::
+::: {.arg-desc role="cell"}
+Number of passes through the dataset, when fine-tuning model for query
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `200`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--weight_decay`
+:::
+::: {.arg-desc role="cell"}
+Weight decay, when fine-tuning model for query
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.0`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Vladimir Shitov [{{< fa brands github >}}](https://github.com/vladimirshitov) [{{< fa brands orcid >}}](https://orcid.org/0000-0002-1960-8812) [{{< fa brands linkedin >}}](https://linkedin.com/in/vladimir-shitov-9a659513b)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/integrate/totalvi_scarches/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/integrate/totalvi_scarches);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/integrate/totalvi_scarches/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

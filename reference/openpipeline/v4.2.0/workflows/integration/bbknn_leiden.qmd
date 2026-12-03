@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/integration"
 description: "Run bbknn followed by leiden clustering and run umap on the result."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -44,8 +44,6 @@ flowchart TB
     style c_metadata_move_obsm_to_obs fill:#e2f4e7,stroke:#2b8f52,color:#13201a
     style c_neighbors_bbknn fill:#e2f4e7,stroke:#2b8f52,color:#13201a
 ```
-
-
 
 ## Argument groups
 

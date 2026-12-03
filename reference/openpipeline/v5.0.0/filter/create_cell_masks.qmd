@@ -1,0 +1,231 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "create_cell_masks"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Filter"
+description: "Create boolean cell masks using a set of provided filters. These masks are stored so that they can be used to select cells in later stages."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `create_cell_masks`  
+Namespace: `filter`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/filter/create_cell_masks)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/filter/create_cell_masks)
+
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+A MuData file containing the data to filter
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+The output MuData file with the created cell masks.
+Individual cell masks are stored as a `DataFrame` in `.obsm` and
+summary masks for each filter group are stored as boolean columns in
+`.obs`.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+Compression format to use for the output AnnData and/or Mudata H5 files.
+By default no compression is applied.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+### Parameters
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+The name of the modality to use from the MuData object.
+This specifies which AnnData object within the MuData file should be
+filtered.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--filters`
+:::
+::: {.arg-desc role="cell"}
+A set of filters to create cell masks. Each filter should be specified
+in the format `<column>:<operator>:<value>:<group>`, where:
+
+- `<column>` is the name of a column in `.obs` (e.g., `total_counts`,
+  `n_genes`)
+- `<operator>` is the name of a comparison operator, one of `lt`
+  (less than), `gt` (greater than), `le` (less or equal), `ge`
+  (greater or equal), `eq` (equal) or `ne` (not equal)
+- `<value>` is the threshold value for the filter
+- `<group>` (optional) a group label used to name the created mask
+
+For example, the filter `total_counts:gt:100:rna` creates a mask
+selecting cells with `total_counts` greater than 100. The created mask
+will be named `rna_total_counts`.
+:::
+::: {.arg-attrs role="cell"}
+List of `string` [required]{.arg-required}
+
+[Example]{.arg-key} `"total_counts:gt:100:rna"`, `"cell_volume:lt:10"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--prefix`
+:::
+::: {.arg-desc role="cell"}
+An optional prefix to use for naming the cell masks `DataFrame` and
+`.obs` columns. When set, the `DataFrame` containing individual cell
+masks in `.obsm` will be named `<prefix>_masks` (e.g., `cell_masks`)
+and the summary columns in `.obs` will be named
+`<prefix>_mask_<group>` (e.g., `cell_mask_rna`). When omitted, the
+names are `masks` and `mask_<group>` (the overall summary column is
+simply `mask`).
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"cell"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Luke Zappia [{{< fa brands github >}}](https://github.com/lazappi) [{{< fa brands orcid >}}](https://orcid.org/0000-0001-7744-8565) [{{< fa brands linkedin >}}](https://linkedin.com/in/lazappi) (author, maintainer)
+
+  * Jakub Majercik [{{< fa brands github >}}](https://github.com/jakubmajercik) [{{< fa brands linkedin >}}](https://linkedin.com/in/jakubmajercik) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/filter/create_cell_masks/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/filter/create_cell_masks);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/filter/create_cell_masks/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

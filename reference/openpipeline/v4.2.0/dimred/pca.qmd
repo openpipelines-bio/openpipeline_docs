@@ -7,7 +7,7 @@ toc: true
 namespace: "Dimred"
 description: "Computes PCA coordinates, loadings and variance decomposition."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `dimred`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/dimred/pca)
 
 :::
-
 
 ## Argument groups
 

@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/annotation"
 description: "Cell type annotation workflow using ScanVI with scArches for reference mapping."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -43,8 +43,6 @@ flowchart TB
     style c_integrate_scvi fill:#e2f4e7,stroke:#2b8f52,color:#13201a
     style c_workflows_multiomics_neighbors_leiden_umap fill:#e2f4e7,stroke:#2b8f52,color:#13201a
 ```
-
-
 
 ## Argument groups
 

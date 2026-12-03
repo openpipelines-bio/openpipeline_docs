@@ -7,7 +7,7 @@ toc: true
 namespace: "Dataflow"
 description: "Combine one or more single-modality .h5mu files together into one .h5mu file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `dataflow`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/dataflow/merge)
 
 :::
-
 
 ## Argument group
 

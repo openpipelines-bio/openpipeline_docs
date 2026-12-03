@@ -7,7 +7,7 @@ toc: true
 namespace: "Query"
 description: "Query cells from a CellxGene Census or custom TileDBSoma object. Aside from fetching the cells' RNA counts (`.X`), cell metadata (`.obs`) and gene metadata (`.var`), this component also fetches the dataset metadata and joins it into the cell metadata."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `query`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/query/cellxgene_census)
 
 :::
-
 
 ## Argument groups
 

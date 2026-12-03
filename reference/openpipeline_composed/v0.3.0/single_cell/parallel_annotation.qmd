@@ -70,8 +70,6 @@ flowchart TB
 
 *Dashed nodes are optional steps.*
 
-
-
 ## Argument groups
 
 ### Inputs

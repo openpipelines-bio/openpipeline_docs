@@ -7,7 +7,7 @@ toc: true
 namespace: "Feature annotation"
 description: "Alignment of a query and reference dataset by:"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -35,7 +35,6 @@ Namespace: `feature_annotation`
 * Cross-checking of genes
 * Assignment of an id to the query and reference datasets
 :::
-
 
 ## Argument groups
 

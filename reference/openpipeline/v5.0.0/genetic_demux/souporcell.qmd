@@ -1,0 +1,375 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "souporcell"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Genetic demux"
+description: "souporcell is a method for clustering mixed-genotype scRNAseq experiments by individual."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `souporcell`  
+Namespace: `genetic_demux`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/genetic_demux/souporcell)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/genetic_demux/souporcell)
+
+:::
+
+## Argument groups
+
+### Input
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--fasta`
+:::
+::: {.arg-desc role="cell"}
+reference fasta file
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"reference.fasta"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--bam`
+:::
+::: {.arg-desc role="cell"}
+cellranger bam
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"input.bam"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--bam_index`
+:::
+::: {.arg-desc role="cell"}
+cellranger bam index
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"input.bam.bai"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--barcodes`
+:::
+::: {.arg-desc role="cell"}
+barcodes.tsv from cellranger
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"barcodes.tsv"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--clusters`
+:::
+::: {.arg-desc role="cell"}
+number cluster, tbd add easy way to run on a range of k
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--ploidy`
+:::
+::: {.arg-desc role="cell"}
+ploidy, must be 1 or 2
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `2`
+
+[Choices]{.arg-key} `1`, `2`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--clustering_method`
+:::
+::: {.arg-desc role="cell"}
+Clustering method: expectation maximization (em) or k harmonic means (khm).
+When not specified, souporcell uses its default (em). For datasets with more than 16 donors,
+khm in combination with --souporcell3 is recommended.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Choices]{.arg-key} `"em"`, `"khm"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--souporcell3`
+:::
+::: {.arg-desc role="cell"}
+Use souporcell3, which iterates multiple times to refine the results.
+Suitable for datasets with a high number of donors (>16).
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--min_alt`
+:::
+::: {.arg-desc role="cell"}
+min alt to use locus
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `10`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--min_ref`
+:::
+::: {.arg-desc role="cell"}
+min ref to use locus
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `10`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_loci`
+:::
+::: {.arg-desc role="cell"}
+max loci per cell, affects speed
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `2048`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--restarts`
+:::
+::: {.arg-desc role="cell"}
+Number of restarts in clustering, when there are > 12 clusters we recommend increasing this to avoid local minima.
+When not specified, souporcell uses its default (100).
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--common_variants`
+:::
+::: {.arg-desc role="cell"}
+common variant loci or known variant loci vcf, must be vs same reference fasta
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"common_variants.vcf"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--known_genotypes`
+:::
+::: {.arg-desc role="cell"}
+known variants per clone in population vcf mode
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"known_variants.vcf"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--known_genotypes_sample_names`
+:::
+::: {.arg-desc role="cell"}
+Which samples in the population vcf from the known genotypes option represent the donors in your sample.
+The number of sample names must be equal to the number of clusters.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--skip_remap`
+:::
+::: {.arg-desc role="cell"}
+dont remap with minimap2 (not recommended unless in conjunction with --common_variants)
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_base_mem`
+:::
+::: {.arg-desc role="cell"}
+Maximum number of target bases loaded into RAM by minimap2 for indexing (minimap2 -I).
+Increase this when minimap2 splits the index, which interferes with the retagging step.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"4G"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--no_umi`
+:::
+::: {.arg-desc role="cell"}
+Set if your BAM file has no UMI tag. Overrides --umi_tag.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--umi_tag`
+:::
+::: {.arg-desc role="cell"}
+The BAM tag containing the UMI.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"UB"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--ignore`
+:::
+::: {.arg-desc role="cell"}
+ignore data error assertions
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::::
+
+### Output
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+name of directory to place souporcell files
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"souporcell_out"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Xichen Wu [{{< fa brands github >}}](https://github.com/wxicu) [{{< fa brands orcid >}}](https://orcid.org/0009-0008-2168-4508) [{{< fa brands linkedin >}}](https://linkedin.com/in/xichen-wu) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/genetic_demux/souporcell/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/genetic_demux/souporcell);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/genetic_demux/souporcell/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

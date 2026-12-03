@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/ingestion"
 description: "A pipeline for running Cell Ranger mapping."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -42,8 +42,6 @@ flowchart TB
 ```
 
 *Trapezoids split or combine data.*
-
-
 
 ## Argument groups
 

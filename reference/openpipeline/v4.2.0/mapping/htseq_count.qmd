@@ -7,7 +7,7 @@ toc: true
 namespace: "Mapping"
 description: "Quantify gene expression for subsequent testing for differential expression."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -32,7 +32,6 @@ This script takes one or more alignment files in SAM/BAM format and a feature fi
 
 See http://htseq.readthedocs.io/en/master/count.html for details.
 :::
-
 
 ## Argument groups
 

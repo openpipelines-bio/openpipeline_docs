@@ -7,7 +7,7 @@ toc: true
 namespace: "Qc"
 description: "Add basic ATAC quality control metrics to an .h5mu file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -36,7 +36,6 @@ Obs metrics (name in this component -> name in scanpy):
   - n_features_per_cell -> n_genes_by_counts
   - total_fragment_counts -> total_counts
 :::
-
 
 ## Argument groups
 

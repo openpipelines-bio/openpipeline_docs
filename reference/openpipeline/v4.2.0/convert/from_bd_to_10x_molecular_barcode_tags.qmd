@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Convert the molecular barcode sequence SAM tag from BD format (MA) to 10X format (UB)."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `convert`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/convert/from_bd_to_10x_molecular_barcode_tags)
 
 :::
-
 
 ## Argument group
 

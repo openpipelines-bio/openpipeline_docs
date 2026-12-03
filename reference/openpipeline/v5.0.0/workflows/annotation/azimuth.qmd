@@ -1,0 +1,549 @@
+---
+package: "openpipeline"
+version: "v5.0.0"
+title: "azimuth"
+subtitle: "openpipeline v5.0.0"
+toc: true
+namespace: "Workflows/annotation"
+description: "Cell type annotation workflow using Azimuth reference mapping (Seurat RunAzimuth()). Accepts either an H5MU file (`--input`) or a Seurat object (`--input_seurat`) as query."
+type: "workflow"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `azimuth`  
+Namespace: `workflows/annotation`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline/tree/v5.0.0/src/workflows/annotation/azimuth)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/workflows/annotation/azimuth)
+
+:::
+
+::: {.ref-description}
+For H5MU input, the modalities are split, the modality selected with `--modality` is converted
+to a Seurat object and mapped onto the Azimuth reference, and the annotated modality is converted
+back and merged with the other (untouched) modalities. For Seurat input, the selected assay is
+annotated and converted to an H5MU file containing a single modality.
+:::
+
+## Visualisation
+
+```{mermaid}
+flowchart TB
+    c_annotate_azimuth["azimuth"]
+    c_convert_from_h5mu_or_h5ad_to_seurat["from_h5mu_or_h5ad_to_seurat"]
+    c_convert_from_seurat_to_h5mu["from_seurat_to_h5mu"]
+    c_dataflow_merge[\merge/]
+    c_dataflow_split_modalities[/split_modalities\]
+    c_metadata_copy_modality_slots["copy_modality_slots"]
+    c_transform_delete_layer["delete_layer"]
+    c_annotate_azimuth --> c_convert_from_seurat_to_h5mu
+    c_convert_from_h5mu_or_h5ad_to_seurat --> c_annotate_azimuth
+    c_convert_from_seurat_to_h5mu --> c_dataflow_merge
+    c_convert_from_seurat_to_h5mu --> c_metadata_copy_modality_slots
+    c_convert_from_seurat_to_h5mu --> c_transform_delete_layer
+    c_dataflow_split_modalities --> c_convert_from_h5mu_or_h5ad_to_seurat
+    c_dataflow_split_modalities --> c_dataflow_merge
+    c_metadata_copy_modality_slots --> c_dataflow_merge
+    c_transform_delete_layer --> c_dataflow_merge
+    style c_annotate_azimuth fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_convert_from_h5mu_or_h5ad_to_seurat fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_convert_from_seurat_to_h5mu fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_dataflow_merge fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_dataflow_split_modalities fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_metadata_copy_modality_slots fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_transform_delete_layer fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+```
+
+*Trapezoids split or combine data.*
+
+## Argument groups
+
+### Inputs
+
+Input dataset (query) arguments. Exactly one of `--input` or `--input_seurat` must be provided.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+The input (query) data to be annotated. Should be an .h5mu file.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_seurat`
+:::
+::: {.arg-desc role="cell"}
+The input (query) data to be annotated. Should be an .rds file
+containing a Seurat object with raw (unnormalized) counts.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"input.rds"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality of `--input` to annotate. When using `--input_seurat`, this is the
+name of the modality the annotated assay is stored in in the output.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_seurat_assay`
+:::
+::: {.arg-desc role="cell"}
+Name of the Seurat assay in `--input_seurat` to run the annotation on.
+Only used with `--input_seurat`.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"RNA"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_layer`
+:::
+::: {.arg-desc role="cell"}
+Layer containing the raw (unnormalized) counts. RunAzimuth() normalizes these
+internally using SCTransform.
+With `--input`, this is a layer of `--modality`; if not provided, .X is used.
+With `--input_seurat`, this is a layer of `--input_seurat_assay`; if not provided, "counts" is used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_var_gene_names`
+:::
+::: {.arg-desc role="cell"}
+Column in .var (`--input`) or in the feature metadata of `--input_seurat_assay`
+(`--input_seurat`) containing gene symbols. If not provided, the feature names are used.
+Azimuth references use gene symbols; when the query features are Ensembl IDs,
+Azimuth converts them using a homolog table downloaded at runtime.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gene_symbol"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_reference_gene_overlap`
+:::
+::: {.arg-desc role="cell"}
+Minimum number of genes that must overlap between the query and the
+reference for the mapping to be performed.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `100`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::::
+
+### Reference
+
+Arguments controlling which Azimuth reference to map the query onto.
+There is no training step: RunAzimuth() maps the query directly onto
+the chosen reference's precomputed embeddings.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--reference`
+:::
+::: {.arg-desc role="cell"}
+Name of a curated Azimuth reference, downloaded and installed
+automatically on first use via SeuratData. See
+https://azimuth.hubmapconsortium.org/references/ for a description
+of each reference. Set to "custom" to use a local reference instead,
+provided via `--custom_reference`.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"pbmcref"`
+
+[Choices]{.arg-key} `"pbmcref"`, `"bonemarrowref"`, `"lungref"`, `"heartref"`, `"tonsilref"`, `"humancortexref"`, `"mousecortexref"`, `"kidneyref"`, `"pancreasref"`, `"adiposeref"`, `"fetusref"`, `"custom"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--custom_reference`
+:::
+::: {.arg-desc role="cell"}
+Path to a local directory containing a "ref.Rds" and "idx.annoy"
+file pair for a custom reference, e.g. as created by
+annotate/azimuth_reference. If provided, `--reference` must be set
+to "custom".
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"azimuth_reference"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--annotation_levels`
+:::
+::: {.arg-desc role="cell"}
+Which annotation levels (columns in the reference's metadata,
+e.g. "celltype.l1", "celltype.l2") to transfer. If not provided,
+all annotation levels available in the reference are transferred.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Example]{.arg-key} `"celltype.l1"`, `"celltype.l2"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--do_adt`
+:::
+::: {.arg-desc role="cell"}
+Whether to impute a protein (ADT) assay from the reference, if
+the reference includes antibody-derived tag data. The imputed
+expression is stored in a separate modality (see `--output_modality_imputed_adt`).
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::::
+
+### Mapping arguments
+
+Lower-level arguments passed through to RunAzimuth().
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--k_weight`
+:::
+::: {.arg-desc role="cell"}
+Number of neighbors to consider when weighting anchors during label/embedding transfer.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `50`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_trees`
+:::
+::: {.arg-desc role="cell"}
+Number of trees used when building the annoy index for neighbor search.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `20`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--mapping_score_k`
+:::
+::: {.arg-desc role="cell"}
+Number of neighbors used to compute the per-cell mapping score.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `100`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::::
+
+### Outputs
+
+Output arguments.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+The annotated output .h5mu file.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--write_seurat`
+:::
+::: {.arg-desc role="cell"}
+Whether to also write the annotated Seurat object to `--output_seurat`.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_seurat`
+:::
+::: {.arg-desc role="cell"}
+The annotated Seurat object (.rds file). Only written when `--write_seurat` is set.
+With `--input`, this object only contains the annotated `--modality`
+(as assay "RNA"), not the other modalities.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"output.rds"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_seurat_compression`
+:::
+::: {.arg-desc role="cell"}
+Compression used when writing `--output_seurat`.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"bzip2"`, `"xz"`, `"none"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obs_predictions`
+:::
+::: {.arg-desc role="cell"}
+In which `.obs` slots to store the predicted cell labels.
+If provided, `--annotation_levels` must be provided as well, and both must have the same length.
+If empty, defaults to `azimuth_pred_<level>`, with "." in the level name replaced by "_".
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obs_probability`
+:::
+::: {.arg-desc role="cell"}
+In which `.obs` slots to store the prediction scores.
+If provided, `--annotation_levels` must be provided as well, and both must have the same length.
+If empty, defaults to `azimuth_probability_<level>`, with "." in the level name replaced by "_".
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obs_mapping_score`
+:::
+::: {.arg-desc role="cell"}
+In which `.obs` slot to store the per-cell mapping score.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"azimuth_mapping_score"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obsm_umap`
+:::
+::: {.arg-desc role="cell"}
+In which `.obsm` slot to store the query embedding projected onto the reference UMAP.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_azimuth_umap"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obsm_integrated`
+:::
+::: {.arg-desc role="cell"}
+In which `.obsm` slot to store the integrated (reference-projected) embedding.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_integrated_azimuth"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_modality_imputed_adt`
+:::
+::: {.arg-desc role="cell"}
+Name of the modality in which the imputed protein expression is stored when `--do_adt` is set.
+Must not already exist in `--input`.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"prot_imputed"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+The compression format to be used on the output h5mu object.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Mirte De Temmerman [{{< fa brands github >}}](https://github.com/mimi-DT) [{{< fa brands linkedin >}}](https://linkedin.com/in/mirtedt) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -main-script target/nextflow/workflows/annotation/azimuth/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline/v5.0.0/components/workflows/annotation/azimuth);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline \
+  -r v5.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/workflows/annotation/azimuth/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

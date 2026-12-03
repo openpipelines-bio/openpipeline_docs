@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows"
 description: "Run the ingestion QC report generation"
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -51,8 +51,6 @@ flowchart TB
 ```
 
 *Dashed nodes are optional steps.*
-
-
 
 ## Argument groups
 

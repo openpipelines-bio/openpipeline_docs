@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Converts the output from cellranger multi to a single .h5mu file. By default, will map the following library type names to modality names:"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -42,7 +42,6 @@ underscores to generate the modality name.
 
 Currently does not allow parsing the output from cell barcode demultiplexing.
 :::
-
 
 ## Argument group
 

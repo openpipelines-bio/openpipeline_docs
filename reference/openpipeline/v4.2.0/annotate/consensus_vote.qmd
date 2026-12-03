@@ -7,7 +7,7 @@ toc: true
 namespace: "Annotate"
 description: "Combines cell type predictions from multiple annotation methods into a single consensus prediction using a weighted majority vote. For each cell, each method votes for its predicted cell type, optionally weighted by the probability score and/or a per-method weight. The consensus prediction is the cell type with the highest total weighted vote. Note that this method does not leverage pre-existing ontology or perform any reconciliation of cell type labels across methods, so the same cell type may be represented by different labels in different methods and will be treated as distinct cell types in the vote."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `annotate`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/annotate/consensus_vote)
 
 :::
-
 
 ## Argument groups
 

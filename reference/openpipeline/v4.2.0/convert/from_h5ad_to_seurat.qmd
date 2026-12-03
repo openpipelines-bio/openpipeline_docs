@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Converts an h5ad file into a Seurat file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `convert`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/convert/from_h5ad_to_seurat)
 
 :::
-
 
 ## Argument group
 

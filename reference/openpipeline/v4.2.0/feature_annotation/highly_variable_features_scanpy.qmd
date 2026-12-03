@@ -7,7 +7,7 @@ toc: true
 namespace: "Feature annotation"
 description: "Annotate highly variable features [Satija15] [Zheng17] [Stuart19]."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -36,7 +36,6 @@ For the dispersion-based methods ([Satija15] and [Zheng17]), the normalized disp
 
 For [Stuart19], a normalized variance for each feature is computed. First, the data are standardized (i.e., z-score normalization per feature) with a regularized standard deviation. Next, the normalized variance is computed as the variance of each feature after the transformation. Features are ranked by the normalized variance.
 :::
-
 
 ## Argument group
 

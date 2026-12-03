@@ -7,7 +7,7 @@ toc: true
 namespace: "Filter"
 description: "Doublet detection using the Scrublet method (Wolock, Lopez and Klein, 2019). The method tests for potential doublets by using the expression profiles of cells to generate synthetic potential doubles which are tested against cells. The method returns a \"doublet score\" on which it calls for potential doublets."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -44,7 +44,6 @@ For 10x we expect the doublet rates to be:
   ~6.9% ~14,400 ~9,000
   ~7.6% ~16,000 ~10,000
 :::
-
 
 ## Argument group
 

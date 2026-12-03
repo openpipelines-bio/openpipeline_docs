@@ -7,7 +7,7 @@ toc: true
 namespace: "Reference"
 description: "Make a GTF file - filter by a specific attribute."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
@@ -26,7 +26,6 @@ Namespace: `reference`
 [![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline/v4.2.0/components/reference/cellranger_mkgtf)
 
 :::
-
 
 ## Argument group
 
