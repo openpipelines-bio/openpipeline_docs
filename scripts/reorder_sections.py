@@ -5,7 +5,9 @@ The generator emits sections in the order Info/Links, Example commands,
 Argument groups, Authors (plus Visualisation on workflows). We want the run
 instructions last, so the page leads with what a component *is* and *does*.
 
-Idempotent: re-running leaves an already-last section in place.
+Runs last, so it also gives every level-2 heading exactly one blank line
+above it, whatever spacing the earlier steps left behind. Together that makes
+the output final after one pass: re-running changes nothing.
 
 Usage: python3 scripts/reorder_sections.py [path ...]   (default: reference)
 """
@@ -22,11 +24,11 @@ SECTION_RE = re.compile(r'(?m)^## Example commands\b.*?(?=\n## |\Z)', re.S)
 
 def reorder(txt):
     m = SECTION_RE.search(txt)
-    if not m:
-        return txt
-    block = txt[m.start():m.end()].rstrip()
-    txt = txt[:m.start()] + txt[m.end():]
-    return txt.rstrip() + "\n\n" + block + "\n"
+    if m:
+        block = txt[m.start():m.end()].rstrip()
+        txt = txt[:m.start()] + txt[m.end():]
+        txt = txt.rstrip() + "\n\n" + block + "\n"
+    return re.sub(r'\n+(?=## )', '\n\n', txt)
 
 
 def process_file(path):
@@ -46,7 +48,7 @@ def main(argv):
         for f in files:
             if os.path.basename(f) != "index.qmd" and process_file(f):
                 n += 1
-    print(f"[reorder] moved Example commands to bottom in {n} files")
+    print(f"[reorder] reordered sections or fixed heading spacing in {n} files")
 
 
 if __name__ == "__main__":
