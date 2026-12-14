@@ -1,0 +1,160 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "derive_obsm_spatial_from_shapes"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Dataflow"
+description: "Some SpatialData readers store per-cell coordinates only implicitly, as the geometry of the shapes element a table annotates (via `table.uns[\"spatialdata_attrs\"]`), without also writing them to `table.obsm[\"spatial\"]`. For example `spatialdata_io.visium_hd()` in segmented-cells mode leaves `.obsm` empty, unlike `spatialdata_io.xenium()` which populates `.obsm[\"spatial\"]` directly from its `cell_circles` shapes. Many downstream tools (QC, squidpy spatial neighbours, spatial statistics) expect that key to be present regardless of technology. This component derives it from the centroid of each row's geometry in the table's annotating shapes element and writes it back into the SpatialData Zarr store."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `derive_obsm_spatial_from_shapes`  
+Namespace: `dataflow`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/dataflow/derive_obsm_spatial_from_shapes)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/dataflow/derive_obsm_spatial_from_shapes)
+
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Path to the input SpatialData Zarr store
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.zarr"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_table`
+:::
+::: {.arg-desc role="cell"}
+Name of the table in the input SpatialData object to update. The
+updated table keeps this name in the output. The table must annotate
+a single shapes element.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"table"`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Path to the output SpatialData Zarr store
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Default]{.arg-key} `"output.zarr"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obsm_spatial`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obsm` of the table to write the derived centroids to.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"spatial"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Luke Zappia [{{< fa brands github >}}](https://github.com/lazappi) [{{< fa brands orcid >}}](https://orcid.org/0000-0001-7744-8565) [{{< fa brands linkedin >}}](https://linkedin.com/in/lazappi) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/dataflow/derive_obsm_spatial_from_shapes/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/dataflow/derive_obsm_spatial_from_shapes);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/dataflow/derive_obsm_spatial_from_shapes/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

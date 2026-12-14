@@ -1,0 +1,145 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "xeniumranger_relabel"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Xeniumranger"
+description: "Re-assign the gene identity of already-decoded transcript spots using a corrected or updated gene panel using Xenium Ranger 4.0."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `xeniumranger_relabel`  
+Namespace: `xeniumranger`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/xeniumranger/xeniumranger_relabel)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/xeniumranger/xeniumranger_relabel)
+
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--xenium_bundle`
+:::
+::: {.arg-desc role="cell"}
+File path to directory containing all required Xenium Onboard Analysis output files.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"/path/to/xenium_output_bundle"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--panel`
+:::
+::: {.arg-desc role="cell"}
+New gene panel JSON file to use for relabeling transcripts with the correct gene.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"/path/to/gene_panel.json"`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+The folder to store the relabeled Xenium Ranger output bundle.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"/path/to/output"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Hannes De Meyer [{{< fa brands github >}}](https://github.com/Hannes23) [{{< fa brands linkedin >}}](https://linkedin.com/in/hannes-de-meyer) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/xeniumranger/xeniumranger_relabel/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/xeniumranger/xeniumranger_relabel);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/xeniumranger/xeniumranger_relabel/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

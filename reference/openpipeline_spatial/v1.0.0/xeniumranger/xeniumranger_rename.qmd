@@ -1,0 +1,158 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "xeniumranger_rename"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Xeniumranger"
+description: "The rename pipeline allows you to change the sample region_name and/or cassette_name throughout all the Xenium Onboard Analysis output files that contain this information using Xenium Ranger 4.0. At least one of `--region_name` or `--cassette_name` must be provided."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `xeniumranger_rename`  
+Namespace: `xeniumranger`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/xeniumranger/xeniumranger_rename)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/xeniumranger/xeniumranger_rename)
+
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--xenium_bundle`
+:::
+::: {.arg-desc role="cell"}
+File path to directory containing all required Xenium Onboard Analysis output files.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"/path/to/xenium_output_bundle"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--region_name`
+:::
+::: {.arg-desc role="cell"}
+New region name. Limit of 64 characters, upper or lowercase letters, numbers, underscores, and hyphens.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"region_1"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--cassette_name`
+:::
+::: {.arg-desc role="cell"}
+New cassette name. Limit of 32 characters, upper or lowercase letters, numbers, underscores, and hyphens.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"cassette_1"`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+The folder to store the renamed Xenium Ranger output bundle.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"/path/to/output"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Hannes De Meyer [{{< fa brands github >}}](https://github.com/Hannes23) [{{< fa brands linkedin >}}](https://linkedin.com/in/hannes-de-meyer) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/xeniumranger/xeniumranger_rename/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/xeniumranger/xeniumranger_rename);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/xeniumranger/xeniumranger_rename/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

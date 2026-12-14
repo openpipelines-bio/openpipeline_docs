@@ -1,0 +1,406 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "spatial_expression_leiden"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Workflows/spatial domains"
+description: "A pipeline to identify spatial domains by fusing an expression k-NN graph with a spatial neighborhood graph and performing Leiden clustering on the fused graph, producing per-resolution domain labels in `.obs`."
+type: "workflow"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `spatial_expression_leiden`  
+Namespace: `workflows/spatial_domains`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/workflows/spatial_domains/spatial_expression_leiden)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/workflows/spatial_domains/spatial_expression_leiden)
+
+:::
+
+::: {.ref-description}
+Required input:
+  .obsp['connectivities']             -  A pre-computed expression k-NN graph (e.g. from process_samples).
+  .obsm[--input_obsm_spatial_coords]  -  Spatial coordinates of the observations.
+  .obs[--input_obs_library_key]       -  The library (e.g. sample) each observation belongs to.
+:::
+
+## Visualisation
+
+```{mermaid}
+flowchart TB
+    c_cluster_leiden["leiden"]
+    c_metadata_move_obsm_to_obs["move_obsm_to_obs"]
+    c_neighbors_join_graphs["join_graphs"]
+    c_neighbors_spatial_neighborhood_graph["spatial_neighborhood_graph"]
+    c_cluster_leiden --> c_metadata_move_obsm_to_obs
+    c_neighbors_join_graphs --> c_cluster_leiden
+    c_neighbors_spatial_neighborhood_graph --> c_neighbors_join_graphs
+    style c_cluster_leiden fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_metadata_move_obsm_to_obs fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_neighbors_join_graphs fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_neighbors_spatial_neighborhood_graph fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+```
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--id`
+:::
+::: {.arg-desc role="cell"}
+ID of the sample.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"foo"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Path to the sample.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality to process.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obsm_spatial_coords`
+:::
+::: {.arg-desc role="cell"}
+Key in `adata.obsm` where spatial coordinates are stored.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"spatial"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obs_library_key`
+:::
+::: {.arg-desc role="cell"}
+Key in `adata.obs` that identifies the library (e.g. sample) each observation belongs to.
+The spatial neighborhood graph is computed separately for each library, so no spatial
+edges are created between observations of different libraries.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"sample_id"`
+:::
+::::
+:::::
+
+### Spatial Neighbor Graph
+
+Options for the calculation of the spatial neighborhood graph.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--coord_type`
+:::
+::: {.arg-desc role="cell"}
+Type of coordinate system. Valid options are:
+`grid` - grid coordinates. Only relevant for lattice-based layouts (e.g. Visium). Builds a graph assuming a regular grid topology, where neighbors are defined by grid adjacency rather than distance.
+`generic` - Generic coordinates. Recommended for imaging-based data. This option is appropriate for irregularly spaced points, such as cell centroids or spot coordinates from imaging-based assays (e.g. Xenium, CosMx). Setting this option avoids grid-assumption artifacts and ensures each node has spatial neighbors as defined by distance.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"generic"`
+
+[Choices]{.arg-key} `"generic"`, `"grid"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_spatial_neighbors`
+:::
+::: {.arg-desc role="cell"}
+Depending on `--coord_type`:
+`grid` - number of neighboring tiles.
+`generic` - number of neighborhoods for non-grid data. Only used when `--delaunay False`.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `6`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--delaunay`
+:::
+::: {.arg-desc role="cell"}
+Whether to use Delaunay triangulation to determine spatial neighborhood graph.
+Only used when `--coord_type generic`.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `false`
+:::
+::::
+:::::
+
+### Graph Fusion
+
+Options for fusing the expression and spatial neighborhood graphs into a single graph.
+The fusion is a linear combination of the expression connectivities and spatial
+connectivities matrices, weighted by `--alpha`.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--alpha`
+:::
+::: {.arg-desc role="cell"}
+Weight of the spatial graph in the graph fusion.
+A value of 0 results in the expression graph only;
+a value of 1 results in the spatial graph only.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.5`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `1.0`
+:::
+::::
+:::::
+
+### Leiden Clustering
+
+Options for Leiden clustering on the fused graph.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--resolution`
+:::
+::: {.arg-desc role="cell"}
+Control the coarseness of the clustering. Higher values lead to more clusters.
+Multiple values will result in clustering being performed multiple times, with
+one resulting `.obs` column per resolution (see `--obs_cluster`).
+:::
+::: {.arg-attrs role="cell"}
+List of `double`
+
+[Default]{.arg-key} `1.0`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--leiden_n_iterations`
+:::
+::: {.arg-desc role="cell"}
+How many iterations of the Leiden clustering algorithm to perform.
+When not set, the algorithm will run until it reaches its optimal clustering.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--leiden_seed`
+:::
+::: {.arg-desc role="cell"}
+Fix the initialization of the optimization. Can be used to increase reproducibility.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_cluster`
+:::
+::: {.arg-desc role="cell"}
+Prefix for the `.obs` keys under which to store the spatial domain labels. Newly created
+columns in `.obs` will be named after the value of `--obs_cluster`, suffixed with an
+underscore and one of the resolutions specified in `--resolution`.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"leiden_domains"`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Destination path to the output.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+Compression format to use for the output AnnData and/or Mudata objects.
+By default no compression is applied.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Jakub Majercik [{{< fa brands github >}}](https://github.com/jakubmajercik) [{{< fa brands linkedin >}}](https://linkedin.com/in/jakubmajercik) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/workflows/spatial_domains/spatial_expression_leiden/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/workflows/spatial_domains/spatial_expression_leiden);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/workflows/spatial_domains/spatial_expression_leiden/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

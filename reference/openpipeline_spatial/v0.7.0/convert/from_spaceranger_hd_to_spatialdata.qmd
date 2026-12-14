@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Converts the output from 10X Genomics Space Ranger for Visium HD into a SpatialData object."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Convert spatial data resulting from Aviti Teton sequencers that have been processed by the Element Biosciences cells2stats workflow to H5MU format."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

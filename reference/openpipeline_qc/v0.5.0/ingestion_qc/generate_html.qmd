@@ -7,7 +7,7 @@ toc: true
 namespace: "Ingestion qc"
 description: "Generate an HTML report from the QC metrics"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

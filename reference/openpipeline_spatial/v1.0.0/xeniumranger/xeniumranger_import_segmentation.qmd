@@ -1,0 +1,278 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "xeniumranger_import_segmentation"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Xeniumranger"
+description: "Specify 2D nuclei and/or cell segmentation results to use for assigning transcripts to cells and recalculate all Xenium Onboard Analysis (XOA) outputs that depend on segmentation."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `xeniumranger_import_segmentation`  
+Namespace: `xeniumranger`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/xeniumranger/xeniumranger_import_segmentation)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/xeniumranger/xeniumranger_import_segmentation)
+
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--xenium_bundle`
+:::
+::: {.arg-desc role="cell"}
+File path to directory containing all required Xenium Onboard Analysis output files.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"/path/to/xenium_output_bundle"`
+:::
+::::
+:::::
+
+### General arguments
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--units`
+:::
+::: {.arg-desc role="cell"}
+Indicates whether segmentation results are in physical space ("microns") or pixel space ("pixels"). Must be set as "microns" if --coordinate_transform or --transcript_assignment is used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"pixels"`
+
+[Choices]{.arg-key} `"microns"`, `"pixels"`
+:::
+::::
+:::::
+
+### Image based segmentation arguments
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--expansion_distance`
+:::
+::: {.arg-desc role="cell"}
+Nuclei boundary expansion distance in micrometers. Only for use when nucleus segmentation provided as input.
+If not set, Xenium Ranger uses its default of 5 micrometers when --nuclei is provided.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Example]{.arg-key} `5.0`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `100.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--nuclei`
+:::
+::: {.arg-desc role="cell"}
+Label mask (TIFF or NPY), polygons of nucleus segmentations (GeoJSON FeatureCollection), or Xenium Onboard Analysis cells.zarr.zip (the nucleus masks as input). --nuclei will use nucleusGeometry polygon if it exists in the GeoJSON (i.e., for QuPath-like GeoJSON files), or geometry if it does not. Error if --transcript_assignment argument is used.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"/path/to/cells.zarr"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--cells`
+:::
+::: {.arg-desc role="cell"}
+Label mask (TIFF or NPY), polygons of cell segmentations (GeoJSON FeatureCollection), or Xenium Onboard Analysis cells.zarr.zip (the cell masks as input). Features with a non-cell objectType will be ignored. Must be used together with --nuclei. Error if --transcript_assignment argument is used.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"/path/to/cells.zarr.zip"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--coordinate_transform`
+:::
+::: {.arg-desc role="cell"}
+Image alignment file containing similarity transform matrix. Works with segmentation results in polygon or label mask format
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"/path/to/_imagealignment.csv"`
+:::
+::::
+:::::
+
+### Transcript based segmentation arguments
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--viz_polygons`
+:::
+::: {.arg-desc role="cell"}
+Cell boundary polygons (GeoJSON) from 3rd party segmentation tools. Provided as input to Xenium Ranger so visualization polygons are included in output bundle to view in Xenium Explorer and 3rd party plotting tools. Required if --transcript_assignment argument used. Error if --cells or --nuclei arguments used.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"/path/to/segmentation_polygons_2d.json"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--transcript_assignment`
+:::
+::: {.arg-desc role="cell"}
+Transcript CSV with cell assignment from 3rd party segmentation tools. Error if --cells or --nuclei arguments are used.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+
+[Example]{.arg-key} `"/path/to/segmentation.csv"`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+The folder to store the Xenium Ranger output bundle with the imported segmentation applied.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"/path/to/output"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Hannes De Meyer [{{< fa brands github >}}](https://github.com/Hannes23) [{{< fa brands linkedin >}}](https://linkedin.com/in/hannes-de-meyer) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/xeniumranger/xeniumranger_import_segmentation/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/xeniumranger/xeniumranger_import_segmentation);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/xeniumranger/xeniumranger_import_segmentation/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

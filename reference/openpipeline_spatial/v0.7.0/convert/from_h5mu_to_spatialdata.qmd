@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Reads in an H5MU file and saves it as a SpatialData Zarr store. The selected modality in the MuData is stored as the main table in the SpatialData object. If a matching existing SpatialData is provided, it will be used to fill the remaining SpatialData slots."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

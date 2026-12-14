@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/niche"
 description: "A pipeline to compute the spatial neighborhood graph, perform nichecompass embedding followed by Leiden clustering."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

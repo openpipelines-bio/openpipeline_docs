@@ -7,7 +7,7 @@ toc: true
 namespace: "Neighbors"
 description: "Calculates a spatial neighborhood graph based on the spatial coordinates."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

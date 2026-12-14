@@ -1,0 +1,487 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "cellpose_sam"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Segmentation"
+description: "Segment cells or nuclei from a spatial image using Cellpose-SAM."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `cellpose_sam`  
+Namespace: `segmentation`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/segmentation/cellpose_sam)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/segmentation/cellpose_sam)
+
+:::
+
+::: {.ref-description}
+Reads an image element from a SpatialData Zarr store and runs Cellpose-SAM
+(Cellpose's SAM-based generalist segmentation model, the successor to
+Cellpose3) on it, producing an instance segmentation mask. The resulting
+mask is written back into the SpatialData object as a new labels element,
+aligned to the input image's coordinate transformations.
+
+Unlike Cellpose3, Cellpose-SAM is a single generalist model: it does not
+need a cytoplasm/nuclear channel split (`channels`/`model_type` are gone)
+and works directly on images with an arbitrary number of channels, using
+at most the first three unless a specific subset is selected with
+`--channels`.
+
+**Whole-slide images.** The image is segmented in overlapping square
+tiles (`--tile_size`, `--tile_overlap`), so only one tile is loaded and
+segmented at a time. The overlap gives cells on a tile border their full
+context. Images that fit in a single tile are segmented in one pass, exactly
+as without tiling. Note that the full-size output mask is still held in memory
+(4 bytes per pixel, e.g. ~5 GB for a 40k x 30k pixel Xenium image).
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Input SpatialData Zarr store containing the image to segment.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.zarr"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_image`
+:::
+::: {.arg-desc role="cell"}
+Key in `sdata.images` of the image element to segment.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"morphology_focus"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--channels`
+:::
+::: {.arg-desc role="cell"}
+Indices (within the image's channel axis), in the desired order,
+of the channels to feed to the model, e.g. `--channels 0 --channels
+2` to use channels 0 and 2 (in that order). At most three channels
+can be used; if not provided, all channels are used as-is, and if
+more than three are present only the first three are used (with a
+warning), matching Cellpose-SAM's own default behavior. Indices
+must be within the range of the image's channels (i.e. only `0` is
+valid for a single-channel image).
+:::
+::: {.arg-attrs role="cell"}
+List of `integer`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::::
+
+### Parameters
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--pretrained_model_name`
+:::
+::: {.arg-desc role="cell"}
+Built-in Cellpose model to use. `cpsam_v2` is the current default
+generalist model and `cpsam` is the original Cellpose-SAM release,
+both using a SAM backbone; `cpdino` and `cpdino-vitb` use a
+DINO-based backbone instead. Ignored if `--pretrained_model_file`
+is set.
+
+Note that the DINO-based models are subject to the
+[DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md),
+which among other things requires acknowledging the use of DINO
+Materials in publications of research results obtained with them.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cpsam_v2"`
+
+[Choices]{.arg-key} `"cpsam_v2"`, `"cpsam"`, `"cpdino"`, `"cpdino-vitb"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--pretrained_model_file`
+:::
+::: {.arg-desc role="cell"}
+Path to a custom pretrained Cellpose-SAM model. If provided, this
+is used instead of `--pretrained_model_name`.
+:::
+::: {.arg-attrs role="cell"}
+`file`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--diameter`
+:::
+::: {.arg-desc role="cell"}
+Expected diameter of objects in pixels; the image is rescaled so
+that objects are approximately 30 pixels wide before segmentation.
+Unlike Cellpose3, Cellpose-SAM does not automatically estimate the
+diameter when this is left unset (no rescaling is applied, i.e. a
+rescale factor of 1.0); the model was trained to be relatively
+size-invariant, so leaving this unset is a reasonable default.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Min]{.arg-key} `0.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--flow_threshold`
+:::
+::: {.arg-desc role="cell"}
+Maximum allowed error of the flows for each mask. Increase this
+threshold if Cellpose is not returning enough masks; decrease it if
+Cellpose is returning too many ill-shaped masks.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.4`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--cellprob_threshold`
+:::
+::: {.arg-desc role="cell"}
+Pixels with cell probability above this threshold are used to run
+dynamics and determine masks. Decrease this threshold if Cellpose is
+not returning as many masks as expected.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.0`
+
+[Min]{.arg-key} `-6.0`
+
+[Max]{.arg-key} `6.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--min_size`
+:::
+::: {.arg-desc role="cell"}
+Minimum number of pixels per mask; masks smaller than this are discarded.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `15`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_size_fraction`
+:::
+::: {.arg-desc role="cell"}
+Masks larger than this fraction of the image size are discarded.
+When the image is split into tiles (see `--tile_size`), this is a
+fraction of the tile size (including its overlap margin) rather
+than of the whole image.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.4`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `1.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--niter`
+:::
+::: {.arg-desc role="cell"}
+Number of iterations of the dynamics simulation used to derive
+masks. If not provided, this is determined automatically based on
+the object diameter.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--resample`
+:::
+::: {.arg-desc role="cell"}
+Whether to run dynamics on the full-resolution image rather than on
+the (typically smaller) resized image used internally by the model.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--augment`
+:::
+::: {.arg-desc role="cell"}
+Whether to tile the image with overlapping tiles and average the predictions.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--batch_size`
+:::
+::: {.arg-desc role="cell"}
+Number of 256x256 image tiles to run simultaneously on the GPU or CPU.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `8`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--device_type`
+:::
+::: {.arg-desc role="cell"}
+Device to run the model on. `gpu` requires a CUDA- or MPS-capable
+device. If none is available the component logs a warning and falls
+back to CPU.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cpu"`
+
+[Choices]{.arg-key} `"cpu"`, `"gpu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--normalize_percentile_low`
+:::
+::: {.arg-desc role="cell"}
+Lower percentile used to rescale pixel intensities before running
+the model.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `1.0`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `100.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--normalize_percentile_high`
+:::
+::: {.arg-desc role="cell"}
+Upper percentile used to rescale pixel intensities before running
+the model. Fluorescence images such as spatial transcriptomics DAPI
+scans are mostly background, so Cellpose's own default of 99 can
+land on a still-zero pixel and degenerate the normalization; 99.9
+is a safer default for this kind of sparse image.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `99.9`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `100.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--tile_size`
+:::
+::: {.arg-desc role="cell"}
+Size (in pixels) of the square tiles the image is split into for
+segmentation. Each tile is segmented separately, which keeps the
+memory use bounded for whole-slide images. An image that is
+smaller than one tile is segmented in a single pass. Larger tiles
+need more memory (and GPU memory) but have fewer tile borders.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `4096`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--tile_overlap`
+:::
+::: {.arg-desc role="cell"}
+Number of pixels each tile is extended by on every side, so that
+cells on a tile border are seen in full. Must be larger than the
+largest expected cell diameter (in pixels); cells larger than this
+may be cut off at tile borders.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `128`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Output SpatialData Zarr store.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.zarr"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_labels`
+:::
+::: {.arg-desc role="cell"}
+Key under which to store the resulting segmentation mask in
+`sdata.labels`.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cellpose_sam_labels"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Mirte De Temmerman [{{< fa brands github >}}](https://github.com/mimi-DT) [{{< fa brands linkedin >}}](https://linkedin.com/in/mirtedt) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/segmentation/cellpose_sam/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/segmentation/cellpose_sam);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/segmentation/cellpose_sam/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

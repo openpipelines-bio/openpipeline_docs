@@ -1,0 +1,243 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "xeniumranger_resegment"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Xeniumranger"
+description: "Generate a new segmentation of the morphology image space by rerunning the Xenium Onboard Analysis (XOA) segmentation algorithms with modified parameters."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `xeniumranger_resegment`  
+Namespace: `xeniumranger`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/xeniumranger/xeniumranger_resegment)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/xeniumranger/xeniumranger_resegment)
+
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--xenium_bundle`
+:::
+::: {.arg-desc role="cell"}
+File path to directory containing all required Xenium Onboard Analysis output files.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"/path/to/xenium_output_bundle"`
+:::
+::::
+:::::
+
+### Staining arguments
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--boundary_stain`
+:::
+::: {.arg-desc role="cell"}
+Name of the boundary stain to use for cell segmentation, or "disable" to not use boundary
+stain segmentation. Possible values are a cell segmentation stain ("ATP1A1/CD45/E-Cadherin",
+"18S", "alphaSMA/Vimentin"), a protein stain if present in the bundle, or "disable".
+If not set, Xenium Ranger's own default is used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"ATP1A1/CD45/E-Cadherin"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--interior_stain`
+:::
+::: {.arg-desc role="cell"}
+Name of the interior stain to use for cell segmentation, or "disable" to not use interior
+stain segmentation. Possible values are a cell segmentation stain ("18S",
+"ATP1A1/CD45/E-Cadherin", "alphaSMA/Vimentin"), a protein stain if present in the bundle,
+or "disable". If not set, Xenium Ranger's own default is used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"18S"`
+:::
+::::
+:::::
+
+### Image arguments
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--segment_large_cells`
+:::
+::: {.arg-desc role="cell"}
+Run boundary stain-based large cell segmentation.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--expansion_distance`
+:::
+::: {.arg-desc role="cell"}
+Nuclei boundary expansion distance in micrometers. (Min: 0, Max: 15 if either --boundary_stain
+or --interior_stain are enabled and 100 if nucleus-expansion only).
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Example]{.arg-key} `5.0`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `100.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--dapi_filter`
+:::
+::: {.arg-desc role="cell"}
+Minimum intensity in photoelectrons (pe) to filter nuclei. Specifies the threshold for the 2D
+DAPI image; if the 2D image is deconvolved, XR v4.0 automatically multiplies this by 7 for the
+DAPI Z-stack. If left unset, xeniumranger uses its own default: 15 pe for deconvolved DAPI,
+100 pe for non-deconvolved DAPI.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Example]{.arg-key} `15.0`
+
+[Min]{.arg-key} `0.0`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+The folder to store the resegmented Xenium Ranger output bundle.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"/path/to/output"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Hannes De Meyer [{{< fa brands github >}}](https://github.com/Hannes23) [{{< fa brands linkedin >}}](https://linkedin.com/in/hannes-de-meyer) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/xeniumranger/xeniumranger_resegment/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/xeniumranger/xeniumranger_resegment);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/xeniumranger/xeniumranger_resegment/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

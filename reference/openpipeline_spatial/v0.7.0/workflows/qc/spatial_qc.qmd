@@ -7,7 +7,7 @@ toc: true
 namespace: "Workflows/qc"
 description: "A pipeline to add basic qc statistics to a MuData containing spatial data."
 type: "workflow"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

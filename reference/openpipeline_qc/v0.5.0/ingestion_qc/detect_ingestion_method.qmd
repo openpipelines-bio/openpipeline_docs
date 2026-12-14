@@ -7,7 +7,7 @@ toc: true
 namespace: "Ingestion qc"
 description: "Detects the ingestion method of a dataset. Currently detects either 10X CellRanger Multi, 10X Xenium or Nanostring CosMx, but can be extended to other technologies upon request."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

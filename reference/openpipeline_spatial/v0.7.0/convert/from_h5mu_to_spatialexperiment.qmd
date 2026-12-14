@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Converts an h5mu file into a SpatialExperiment object."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

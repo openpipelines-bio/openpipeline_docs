@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Converts the output from Xenium to a single .h5mu file, where the count matrix is written to the `rna` modality. The following files are expected to be present in the Xenium output bundle: ├── cell_feature_matrix.h5 ├── cells.parquet ├── experiment.xenium └── metrics_summary.csv"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

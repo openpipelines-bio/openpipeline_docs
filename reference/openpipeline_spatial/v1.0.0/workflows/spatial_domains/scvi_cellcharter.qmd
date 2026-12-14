@@ -1,0 +1,693 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "scvi_cellcharter"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Workflows/spatial domains"
+description: "A pipeline to identify spatial domains with CellCharter, performing the following steps:"
+type: "workflow"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `scvi_cellcharter`  
+Namespace: `workflows/spatial_domains`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/workflows/spatial_domains/scvi_cellcharter)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/workflows/spatial_domains/scvi_cellcharter)
+
+:::
+
+::: {.ref-description}
+1. `integrate/scvi`: reduce the dimensionality of the gene expression with scVI, correcting for batch effects.
+2. `neighbors/spatial_neighborhood_graph`: build a spatial neighborhood graph per batch, and prune long links.
+3. `cellcharter/aggregate_neighbors`: aggregate the scVI embedding of every cell's spatial neighborhood over multiple hops.
+4. `cellcharter/cluster`: cluster the aggregated features into spatial domains with a Gaussian Mixture Model,
+   either with a fixed number of clusters (`--n_clusters`), or by selecting the number of clusters
+   with a stability analysis (`--n_clusters_range`). At least one of both must be provided.
+
+The input is an already processed and filtered (multi-sample) H5MU file, e.g. the output of
+`workflows/multiomics/spatial_process_samples`.
+
+Note: spatial domains are currently computed from a single gene expression modality, modelled wiht scVI.
+Joint modelling of RNA and protein (e.g. with totalVI for CITE-seq-like data) is not yet supported.
+:::
+
+## Visualisation
+
+```{mermaid}
+flowchart TB
+    c_cellcharter_aggregate_neighbors["aggregate_neighbors"]
+    c_cellcharter_cluster["cluster"]
+    c_integrate_scvi["scvi"]
+    c_neighbors_spatial_neighborhood_graph["spatial_neighborhood_graph"]
+    c_cellcharter_aggregate_neighbors --> c_cellcharter_cluster
+    c_integrate_scvi --> c_neighbors_spatial_neighborhood_graph
+    c_neighbors_spatial_neighborhood_graph --> c_cellcharter_aggregate_neighbors
+    style c_cellcharter_aggregate_neighbors fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_cellcharter_cluster fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_integrate_scvi fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_neighbors_spatial_neighborhood_graph fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+```
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--id`
+:::
+::: {.arg-desc role="cell"}
+ID of the sample.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"foo"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Path to the processed H5MU file.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality to process.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--layer`
+:::
+::: {.arg-desc role="cell"}
+Layer containing the raw counts to train the scVI model on. If not set, `.X` is used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obsm_spatial_coords`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obsm` where the spatial coordinates are stored. These must be global coordinates within
+each batch. For CosMx data, use `spatial_fov`, since `spatial` holds coordinates relative to each FOV.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"spatial"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obs_batch_key`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obs` that identifies the batch (e.g. sample) each observation belongs to.
+The spatial neighborhood graph and the neighborhood aggregation are computed separately for
+each batch, so no neighbors are shared between observations of different batches.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"sample_id"`
+:::
+::::
+:::::
+
+### scVI
+
+Options for the dimensionality reduction with scVI.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_batch`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obs` identifying the batches to correct for with scVI.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"sample_id"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--var_input`
+:::
+::: {.arg-desc role="cell"}
+Key of a boolean column in `.var` selecting the genes to train the scVI model on
+(e.g. highly variable genes). If not set, all genes are used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"filter_with_hvg"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_dimensions_latent_space`
+:::
+::: {.arg-desc role="cell"}
+Dimensionality of the scVI latent space. The number of features to cluster scales with this value
+and the number of aggregated neighborhood layers, so CellCharter recommends a low value.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `10`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--scvi_max_epochs`
+:::
+::: {.arg-desc role="cell"}
+Number of passes through the dataset to train the scVI model.
+Defaults to (20000 / number of cells) * 400 or 400, whichever is smallest.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--early_stopping`
+:::
+::: {.arg-desc role="cell"}
+Whether to perform early stopping with respect to the validation set when training the scVI model.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsm_scvi`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obsm` where the scVI embedding will be stored.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_scvi"`
+:::
+::::
+:::::
+
+### Spatial Neighbor Graph
+
+Options for the calculation of the spatial neighborhood graph.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--coord_type`
+:::
+::: {.arg-desc role="cell"}
+Type of coordinate system. Valid options are:
+`grid` - grid coordinates. Only relevant for lattice-based layouts (e.g. Visium).
+`generic` - generic coordinates. Recommended for imaging-based data (e.g. Xenium, CosMx).
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"generic"`
+
+[Choices]{.arg-key} `"generic"`, `"grid"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_spatial_neighbors`
+:::
+::: {.arg-desc role="cell"}
+Depending on `--coord_type`:
+`grid` - number of neighboring tiles.
+`generic` - number of neighbors. Only used when `--delaunay false`.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `6`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--delaunay`
+:::
+::: {.arg-desc role="cell"}
+Whether to use Delaunay triangulation to determine the spatial neighborhood graph,
+as recommended by CellCharter. Only used when `--coord_type generic`.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--percentile`
+:::
+::: {.arg-desc role="cell"}
+Prune edges that are longer than this percentile of all edge distances within a batch,
+to remove the long links created by Delaunay triangulation. Only used when `--coord_type generic`.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `99.0`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `100.0`
+:::
+::::
+:::::
+
+### Neighborhood Aggregation
+
+Options for the aggregation of the scVI embedding over the spatial neighborhood of every cell.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_layers`
+:::
+::: {.arg-desc role="cell"}
+Which neighborhood layers (hops) to aggregate.
+If a single value `n` is provided, the cells' own features and the aggregated features of the
+neighbors up to `n` hops away are concatenated: `cell | 1-hop | ... | n-hop`.
+If multiple values are provided, each value is a hop distance to aggregate, and `0` (the cells'
+own features) must be included, e.g. `0;1;3`.
+:::
+::: {.arg-attrs role="cell"}
+List of `integer`
+
+[Default]{.arg-key} `3`
+
+[Min]{.arg-key} `0`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--aggregations`
+:::
+::: {.arg-desc role="cell"}
+Which functions to use to aggregate the neighbors' features.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Default]{.arg-key} `"mean"`
+
+[Choices]{.arg-key} `"mean"`, `"var"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsm_cellcharter`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obsm` where the aggregated neighborhood features will be stored.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_cellcharter"`
+:::
+::::
+:::::
+
+### Clustering
+
+Options for the clustering into spatial domains. Provide `--n_clusters`, `--n_clusters_range`, or both.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_clusters`
+:::
+::: {.arg-desc role="cell"}
+Number of clusters.
+When `--n_clusters_range` is not set, a single model is fitted with this number of clusters.
+When `--n_clusters_range` is set, the stability analysis is still performed, but the cells are
+clustered with this number of clusters instead of the most stable one. Must be within `--n_clusters_range`.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Example]{.arg-key} `6`
+
+[Min]{.arg-key} `2`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_clusters_range`
+:::
+::: {.arg-desc role="cell"}
+Minimum and maximum number of clusters (both included) to evaluate in the stability analysis
+for the automatic selection of the number of clusters.
+:::
+::: {.arg-attrs role="cell"}
+List of `integer`
+
+[Example]{.arg-key} `2`, `10`
+
+[Min]{.arg-key} `2`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_runs`
+:::
+::: {.arg-desc role="cell"}
+Maximum number of repetitions of the clustering for every number of clusters in `--n_clusters_range`.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `10`
+
+[Min]{.arg-key} `2`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--stability_convergence_tolerance`
+:::
+::: {.arg-desc role="cell"}
+If the mean absolute percentage error of the stability between consecutive runs is below this
+value, no more runs are performed.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.01`
+
+[Min]{.arg-key} `0.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--covariance_type`
+:::
+::: {.arg-desc role="cell"}
+The type of covariance to assume for all Gaussian components.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"full"`
+
+[Choices]{.arg-key} `"full"`, `"tied"`, `"diag"`, `"spherical"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--cluster_max_epochs`
+:::
+::: {.arg-desc role="cell"}
+Maximum number of epochs (EM iterations) to fit the Gaussian Mixture Model.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `100`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--cluster_batch_size`
+:::
+::: {.arg-desc role="cell"}
+Batch size used to fit the Gaussian Mixture Model. If not set, all cells are used as a single batch.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--accelerator`
+:::
+::: {.arg-desc role="cell"}
+Hardware to fit the Gaussian Mixture Model on. `auto` uses a GPU when one is available.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"auto"`
+
+[Choices]{.arg-key} `"auto"`, `"cpu"`, `"gpu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--cluster_random_state`
+:::
+::: {.arg-desc role="cell"}
+Random seed for the clustering.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_cluster`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obs` where the spatial domain labels will be stored.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cellcharter_cluster"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--uns_stability`
+:::
+::: {.arg-desc role="cell"}
+Key in `.uns` where the results of the stability analysis will be stored, when `--n_clusters_range` is set.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cellcharter_autok"`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Destination path to the output.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_scvi_model`
+:::
+::: {.arg-desc role="cell"}
+Folder where the trained scVI model will be saved to.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"scvi_model"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+Compression format to use for the output AnnData and/or Mudata objects.
+By default no compression is applied.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Mirte De Temmerman [{{< fa brands github >}}](https://github.com/mimi-DT) [{{< fa brands linkedin >}}](https://linkedin.com/in/mirtedt) (author, maintainer)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/workflows/spatial_domains/scvi_cellcharter/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/workflows/spatial_domains/scvi_cellcharter);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/workflows/spatial_domains/scvi_cellcharter/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

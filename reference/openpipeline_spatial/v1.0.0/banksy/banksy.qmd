@@ -1,0 +1,372 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "banksy"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Banksy"
+description: "Compute a spatially-aware BANKSY embedding (Building Aggregates with a Neighborhood Kernel and Spatial Yardstick)."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `banksy`  
+Namespace: `banksy`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/banksy/banksy)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/banksy/banksy)
+
+:::
+
+::: {.ref-description}
+BANKSY augments each cell's own (z-scored) expression profile with the
+z-scored mean expression of its `--k_geom` spatial nearest neighbours, and
+optionally an azimuthal Gabor filter (AGF) term capturing the directionality
+of that neighbourhood. The `--lambda_param` mixing weight controls how much
+the neighbourhood contributes relative to a cell's own expression: low
+values (~0.2) are suited to refining cell typing, high values (~0.8) to
+tissue domain segmentation, where spatially colocalized cells of different
+types are grouped into the same domain. PCA is then run on this augmented
+matrix and the result is stored in `.obsm`.
+
+This component stops at the embedding. To obtain domain or cell-type
+labels, build a neighbour graph and cluster the embedding, for example with
+the `workflows/spatial_domains/banksy_leiden` workflow.
+
+Assumes `.X` (or `--layer`) contains library-size-normalised, log1p-
+transformed expression - BANKSY does not normalise internally. Builds its
+own spatial neighbour graph internally from `--input_obsm_spatial_coords`;
+does not consume the output of `neighbors/spatial_neighborhood_graph`.
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Input H5MU file.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality from the input MuData file to process.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--layer`
+:::
+::: {.arg-desc role="cell"}
+Layer containing library-size-normalised, log1p-transformed
+expression to use. If not provided, `.X` is used. BANKSY does not
+normalise internally.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obsm_spatial_coords`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obsm` where spatial coordinates are stored.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"spatial"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--var_input`
+:::
+::: {.arg-desc role="cell"}
+Key in `.var` that indicates which features to include as input
+(a boolean column, e.g. highly variable genes). If not provided,
+all features are used. Only affects which genes are used to compute
+the BANKSY embedding; the output retains all features.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+:::
+::::
+:::::
+
+### BANKSY Spatial Graph
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--k_geom`
+:::
+::: {.arg-desc role="cell"}
+Number of spatial nearest neighbours (per cell) that define its
+neighbourhood. Recommended ~15-18 for imaging-based single-cell
+resolution technologies (Xenium, MERFISH, CosMx), ~6 for Visium's
+hexagonal spot grid.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `15`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--nbr_weight_decay`
+:::
+::: {.arg-desc role="cell"}
+How neighbour influence decays with distance. `scaled_gaussian` is
+BANKSY's recommended default.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"scaled_gaussian"`
+
+[Choices]{.arg-key} `"uniform"`, `"reciprocal"`, `"reciprocal_squared"`, `"scaled_gaussian"`, `"ranked"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_m`
+:::
+::: {.arg-desc role="cell"}
+Highest-order azimuthal Gabor filter (AGF) to compute. `0` disables
+the AGF term (own expression + mean neighbourhood expression only);
+`1` (recommended default) adds one directional neighbourhood block
+capturing whether the neighbourhood expression pattern is isotropic
+or has a gradient/edge across the cell.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `1`
+
+[Choices]{.arg-key} `0`, `1`
+:::
+::::
+:::::
+
+### BANKSY Embedding
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--lambda_param`
+:::
+::: {.arg-desc role="cell"}
+Weight of the neighbourhood contribution relative to a cell's own
+expression. `0` ignores space entirely (plain cell typing); `~0.2`
+is suited to refining cell typing; `~0.8` (default) to tissue
+domain segmentation.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.8`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `1.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--pca_dims`
+:::
+::: {.arg-desc role="cell"}
+Number of principal components to compute on the BANKSY-augmented
+feature matrix. Automatically capped to fit small inputs.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `20`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--random_state`
+:::
+::: {.arg-desc role="cell"}
+Random seed for PCA reproducibility.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `0`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Output H5MU file.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obsm_embedding`
+:::
+::: {.arg-desc role="cell"}
+Key of the `.obsm` field where the BANKSY PCA embedding will be
+stored.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"banksy_embedding"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+Compression format to use for the output AnnData and/or Mudata objects.
+By default no compression is applied.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Mirte De Temmerman [{{< fa brands github >}}](https://github.com/mimi-DT) [{{< fa brands linkedin >}}](https://linkedin.com/in/mirtedt) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/banksy/banksy/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/banksy/banksy);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/banksy/banksy/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::
