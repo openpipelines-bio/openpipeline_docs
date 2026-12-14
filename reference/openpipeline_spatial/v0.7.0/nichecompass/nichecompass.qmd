@@ -7,7 +7,7 @@ toc: true
 namespace: "Nichecompass"
 description: "Trains a NicheCompass model and generates the latent space for the provided input data."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Creates a SpatialExperiment object from the downloaded unzipped CosMx directory for Nanostring CosMx spatial gene expression data, and saves it as a SpatialExperiment object. The constructor assumes the downloaded unzipped CosMx Folder has the following structure:"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

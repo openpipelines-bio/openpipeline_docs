@@ -7,7 +7,7 @@ toc: true
 namespace: "Nichecompass"
 description: "Generation of a prior knowledge gene program mask for NicheCompass."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

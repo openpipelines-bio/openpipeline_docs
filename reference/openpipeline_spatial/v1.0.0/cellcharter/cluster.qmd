@@ -1,0 +1,439 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "cluster"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Cellcharter"
+description: "Clusters cells into spatial domains with CellCharter, using a Gaussian Mixture Model on the neighborhood-aggregated features computed by `cellcharter/aggregate_neighbors`."
+type: "module"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `cluster`  
+Namespace: `cellcharter`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/cellcharter/cluster)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/cellcharter/cluster)
+
+:::
+
+::: {.ref-description}
+Two modes are supported:
+
+* **Fixed number of clusters** (`--n_clusters`): wraps [`cellcharter.tl.Cluster`](https://cellcharter.readthedocs.io/en/latest/generated/cellcharter.tl.Cluster.html).
+* **Automatic selection of the number of clusters** (`--n_clusters_range`): wraps
+  [`cellcharter.tl.ClusterAutoK`](https://cellcharter.readthedocs.io/en/latest/generated/cellcharter.tl.ClusterAutoK.html).
+  The clustering is repeated multiple times for every number of clusters in the range, and the stability
+  of the clustering between adjacent numbers of clusters is computed. By default, the cells are clustered
+  using the number of clusters with the highest stability. The stability results are stored in `.uns`.
+
+Clustering runs on a GPU when one is available (see `--accelerator`).
+:::
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Input H5MU file containing neighborhood-aggregated features.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality from the input MuData file to process.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obsm_features`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obsm` containing the features to cluster, e.g. the output of `cellcharter/aggregate_neighbors`.
+Must be a dense, low-dimensional representation.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_cellcharter"`
+:::
+::::
+:::::
+
+### Number of clusters
+
+Provide either `--n_clusters`, `--n_clusters_range`, or both.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_clusters`
+:::
+::: {.arg-desc role="cell"}
+Number of clusters.
+When `--n_clusters_range` is not set, a single model is fitted with this number of clusters.
+When `--n_clusters_range` is set, the stability analysis is still performed, but the cells are
+clustered with this number of clusters instead of the most stable one. Must be within `--n_clusters_range`.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Example]{.arg-key} `6`
+
+[Min]{.arg-key} `2`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_clusters_range`
+:::
+::: {.arg-desc role="cell"}
+Minimum and maximum number of clusters (both included) to evaluate for the automatic selection
+of the number of clusters with `cellcharter.tl.ClusterAutoK`.
+:::
+::: {.arg-attrs role="cell"}
+List of `integer`
+
+[Example]{.arg-key} `2`, `10`
+
+[Min]{.arg-key} `2`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_runs`
+:::
+::: {.arg-desc role="cell"}
+Maximum number of repetitions of the clustering for every number of clusters in `--n_clusters_range`.
+Only used when `--n_clusters_range` is set.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `10`
+
+[Min]{.arg-key} `2`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--stability_convergence_tolerance`
+:::
+::: {.arg-desc role="cell"}
+Convergence tolerance for the clustering stability. If the mean absolute percentage error of the
+stability between consecutive runs is below this value, no more runs are performed.
+Only used when `--n_clusters_range` is set.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.01`
+
+[Min]{.arg-key} `0.0`
+:::
+::::
+:::::
+
+### Gaussian Mixture Model
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--covariance_type`
+:::
+::: {.arg-desc role="cell"}
+The type of covariance to assume for all Gaussian components.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"full"`
+
+[Choices]{.arg-key} `"full"`, `"tied"`, `"diag"`, `"spherical"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--init_strategy`
+:::
+::: {.arg-desc role="cell"}
+The strategy for initializing the means and covariances of the components.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"kmeans"`
+
+[Choices]{.arg-key} `"kmeans"`, `"kmeans++"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--convergence_tolerance`
+:::
+::: {.arg-desc role="cell"}
+The change in the per-datapoint negative log-likelihood which implies that the training has converged.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.001`
+
+[Min]{.arg-key} `0.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--covariance_regularization`
+:::
+::: {.arg-desc role="cell"}
+A small value which is added to the diagonal of the covariance matrix to ensure that it is
+positive semi-definite. It is automatically increased when the fitting fails.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `1e-06`
+
+[Min]{.arg-key} `0.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_epochs`
+:::
+::: {.arg-desc role="cell"}
+Maximum number of epochs (EM iterations) to fit the model.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `100`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--batch_size`
+:::
+::: {.arg-desc role="cell"}
+Batch size used to fit the model. If not set, all cells are used as a single batch.
+Set this if the data does not fit into (GPU) memory.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--accelerator`
+:::
+::: {.arg-desc role="cell"}
+Hardware to fit the model on. `auto` uses a GPU when one is available, and the CPU otherwise.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"auto"`
+
+[Choices]{.arg-key} `"auto"`, `"cpu"`, `"gpu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--random_state`
+:::
+::: {.arg-desc role="cell"}
+Random seed for reproducibility.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `0`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Output H5MU file.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obs_cluster`
+:::
+::: {.arg-desc role="cell"}
+Key in `.obs` where the cluster labels will be stored.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cellcharter_cluster"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_uns_stability`
+:::
+::: {.arg-desc role="cell"}
+Key in `.uns` where the results of the stability analysis will be stored, when `--n_clusters_range` is set.
+Contains the evaluated numbers of clusters (`n_clusters`), the stability values between adjacent numbers
+of clusters for every run (`stability`), their mean (`stability_mean`), the number of clusters with the
+highest stability (`best_k`), the peaks of the stability curve (`peaks`) and the number of clusters
+that was used to cluster the cells (`k`).
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cellcharter_autok"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_compression`
+:::
+::: {.arg-desc role="cell"}
+Compression format to use for the output AnnData and/or Mudata objects.
+By default no compression is applied.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"gzip"`
+
+[Choices]{.arg-key} `"gzip"`, `"lzf"`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Mirte De Temmerman [{{< fa brands github >}}](https://github.com/mimi-DT) [{{< fa brands linkedin >}}](https://linkedin.com/in/mirtedt) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/cellcharter/cluster/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/cellcharter/cluster);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/cellcharter/cluster/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

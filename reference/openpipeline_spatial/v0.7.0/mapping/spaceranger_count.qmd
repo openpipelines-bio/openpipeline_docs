@@ -7,7 +7,7 @@ toc: true
 namespace: "Mapping"
 description: "Count gene expression and protein expression reads from a single capture area using Space Ranger 4.1.0."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

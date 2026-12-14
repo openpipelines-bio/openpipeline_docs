@@ -7,7 +7,7 @@ toc: true
 namespace: "Dataflow"
 description: "Concatenate multiple SpatialData objects into one SpatialData output."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

@@ -1,0 +1,1000 @@
+---
+package: "openpipeline_spatial"
+version: "v1.0.0"
+title: "nichecompass_leiden"
+subtitle: "openpipeline_spatial v1.0.0"
+toc: true
+namespace: "Workflows/spatial domains"
+description: "A pipeline to compute the spatial neighborhood graph, perform nichecompass embedding followed by Leiden clustering."
+type: "workflow"
+latest: "true"
+---
+
+::: {.column-margin}
+
+### Info
+
+ID: `nichecompass_leiden`  
+Namespace: `workflows/spatial_domains`
+
+### Links
+
+[{{< fa brands github >}} View source code](https://github.com/openpipelines-bio/openpipeline_spatial/tree/v1.0.0/src/workflows/spatial_domains/nichecompass_leiden)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Browse all versions](https://www.viash-hub.com/packages/openpipeline_spatial)
+
+[![](/images/viash-hub-logo.svg){.vh-icon} Get run instructions](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/workflows/spatial_domains/nichecompass_leiden)
+
+:::
+
+## Visualisation
+
+```{mermaid}
+flowchart TB
+    c_neighbors_spatial_neighborhood_graph["spatial_neighborhood_graph"]
+    c_nichecompass_nichecompass["nichecompass"]
+    c_workflows_multiomics_neighbors_leiden_umap["neighbors_leiden_umap"]
+    c_neighbors_spatial_neighborhood_graph --> c_nichecompass_nichecompass
+    c_nichecompass_nichecompass --> c_workflows_multiomics_neighbors_leiden_umap
+    style c_neighbors_spatial_neighborhood_graph fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_nichecompass_nichecompass fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+    style c_workflows_multiomics_neighbors_leiden_umap fill:#e2f4e7,stroke:#2b8f52,color:#13201a
+```
+
+## Argument groups
+
+### Inputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--id`
+:::
+::: {.arg-desc role="cell"}
+ID of the sample.
+:::
+::: {.arg-attrs role="cell"}
+`string` [required]{.arg-required}
+
+[Example]{.arg-key} `"foo"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input`
+:::
+::: {.arg-desc role="cell"}
+Path to the sample.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"input.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_gp_mask`
+:::
+::: {.arg-desc role="cell"}
+JSON file containing a nested dictionary containing the gene programs,
+with keys being gene program names and values being dictionaries with keys `targets` and `sources`,
+where `targets` contains a list of the names of genes in the gene program for the reconstruction of the gene expression of the node itself (receiving node)
+and `sources` contains a list of the names of genes in the gene program for the reconstruction of the gene expression of the node's neighbors (transmitting nodes).
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"prior_knowledge_gp_mask.json"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--modality`
+:::
+::: {.arg-desc role="cell"}
+Which modality to process.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"rna"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--layer`
+:::
+::: {.arg-desc role="cell"}
+Use specified layer for calculation of qc metrics. If not specified, adata.X is used.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Example]{.arg-key} `"raw_counts"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obs_batch_key`
+:::
+::: {.arg-desc role="cell"}
+Key of the adata.obs field that contains the batch (e.g. sample) information.
+The spatial neighborhood graph is computed separately for each batch, so no spatial
+edges are created between observations of different batches.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"sample_id"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obs_covariates`
+:::
+::: {.arg-desc role="cell"}
+Keys of the adata.obs fields to use as covariates.
+:::
+::: {.arg-attrs role="cell"}
+List of `string`
+
+[Default]{.arg-key} `"sample_id"`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--input_obsm_spatial_coords`
+:::
+::: {.arg-desc role="cell"}
+Key in adata.obsm where spatial coordinates are stored
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"spatial"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--var_input`
+:::
+::: {.arg-desc role="cell"}
+Key in adata.var that indicates which features to include as input for the NicheCompass model.
+If not provided, all features will be included.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"filter_with_hvg"`
+:::
+::::
+:::::
+
+### Spatial Neighbors Calculation
+
+Options for the calculation of the spatial neighborhood graph.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--coord_type`
+:::
+::: {.arg-desc role="cell"}
+Type of coordinate system. Valid options are:
+`grid` - grid coordinates. Only relevant for lattice-based layouts (e.g. Visium). Builds a graph assuming a regular grid topology, where neighbors are defined by grid adjacency rather than distance.
+`generic` - Generic coordinates. Recommended for imaging-based data. This option is appropriate for irregularly spaced points, such as cell centroids or spot coordinates from imaging-based assays (e.g. Xenium, CosMx). Setting this option avoids grid-assumption artifacts and ensures each node has spatial neighbors as defined by distance.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"generic"`
+
+[Choices]{.arg-key} `"generic"`, `"grid"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_spatial_neighbors`
+:::
+::: {.arg-desc role="cell"}
+Depending on `--coord_type`:
+`grid` - number of neighboring tiles.
+`generic` - number of neighborhoods for non-grid data. Only used when `--delaunay False`.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `6`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--delaunay`
+:::
+::: {.arg-desc role="cell"}
+Whether to use Delaunay triangulation to determine spatial neighborhood graph.
+Only used when `--coord_type generic`.
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `false`
+:::
+::::
+:::::
+
+### Gene Program Mask
+
+Options for filtering gene programs based on the number of genes available in the data.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--min_genes_per_gp`
+:::
+::: {.arg-desc role="cell"}
+Minimum number of genes in a gene program including both target and source genes that need to be available in the input data (gene expression has been probed) for a gene program not to be discarded.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `1`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--min_source_genes_per_gp`
+:::
+::: {.arg-desc role="cell"}
+Minimum number of source genes in a gene program that need to be available in the input data (gene expression has been probed) for a gene program not to be discarded.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `0`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--min_target_genes_per_gp`
+:::
+::: {.arg-desc role="cell"}
+Minimum number of target genes in a gene program that need to be available in the input data (gene expression has been probed) for a gene program not to be discarded.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `0`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_genes_per_gp`
+:::
+::: {.arg-desc role="cell"}
+Maximum number of genes in a gene program inluding both target and source genes that can be available in the input data (gene expression has been probed) for a gene program not to be discarded.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_source_genes_per_gp`
+:::
+::: {.arg-desc role="cell"}
+Maximum number of source genes in a gene program that can be available in the input data (gene expression has been probed) for a gene program not to be discarded.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--max_target_genes_per_gp`
+:::
+::: {.arg-desc role="cell"}
+Maximum number of target genes in a gene program that can be available in the input data (gene expression has been probed) for a gene program not to be discarded.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--filter_genes_not_in_masks`
+:::
+::: {.arg-desc role="cell"}
+Whether to remove the genes that are not in the gp masks from the input data.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::::
+
+### NicheCompass Model Architecture
+
+Options for the NicheCompass model architecture.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--covariate_edges`
+:::
+::: {.arg-desc role="cell"}
+List of booleans that indicate whether there can be edges between different categories of the categorical covariates.
+If this is `True` for a specific categorical covariate, this covariate will be excluded from the edge reconstruction loss.
+Needs to match the length and order of `--input_obs_covariates`.
+:::
+::: {.arg-attrs role="cell"}
+List of `boolean`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--gene_expr_recon_dist`
+:::
+::: {.arg-desc role="cell"}
+The distribution used for gene expression reconstruction.
+If `nb`, uses a negative binomial distribution.
+If `zinb`, uses a zero-inflated negative binomial distribution.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"nb"`
+
+[Choices]{.arg-key} `"nb"`, `"zinb"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--log_variational`
+:::
+::: {.arg-desc role="cell"}
+Whether to transform x by log(x+1) prior to encoding for numerical stability (not for normalization).
+:::
+::: {.arg-attrs role="cell"}
+`boolean`
+
+[Default]{.arg-key} `true`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--node_label_method`
+:::
+::: {.arg-desc role="cell"}
+Node label method that will be used for omics reconstruction.
+If `one-hop-sum`, uses a concatenation of the node's input features with the sum of the input features of all nodes in the node's one-hop neighborhood.
+If `one-hop-norm`, uses a concatenation of the node's input features with the node's one-hop neighbors input features normalized as per Kipf, T. N. & Welling, M. Semi-Supervised Classification with Graph Convolutional Networks. arXiv [cs.LG] (2016).
+If `one-hop-attention`, uses a concatenation of the node's input features with the node's one-hop neighbors input features weighted by an attention mechanism.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"one-hop-norm"`
+
+[Choices]{.arg-key} `"one-hop-norm"`, `"one-hop-sum"`, `"one-hop-attention"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--active_gp_thresh_ratio`
+:::
+::: {.arg-desc role="cell"}
+Ratio that determines which gene programs are considered active and are used in the latent representation after model training.
+All inactive gene programs will be dropped during model training after a determined number of epochs.
+Aggregations of the absolute values of the gene weights of the gene expression decoder per gene program are calculated.
+The maximum value, i.e. the value of the gene program with the highest aggregated value will be used as a benchmark and all gene programs whose aggregated value is smaller than `--active_gp_thresh_ratio` times this maximum value will be set to inactive.
+If set to 0, all gene programs will be considered active.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.1`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `1.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--active_gp_type`
+:::
+::: {.arg-desc role="cell"}
+Type to determine active gene programs.
+Can be `mixed`, in which case active gene programs are determined across prior and add-on gene programs jointly,
+or `separate` in which case they are determined separately for prior and add-on gene programs.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"separate"`
+
+[Choices]{.arg-key} `"mixed"`, `"separate"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_addon_gp`
+:::
+::: {.arg-desc role="cell"}
+Number of addon gene programs (i.e. gene programs that are not included in masks but can be learned de novo).
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `100`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--cat_covariates_embeds_nums`
+:::
+::: {.arg-desc role="cell"}
+Number of embedding nodes for all categorical covariates.
+Must be the same length as `--input_obs_covariates`.
+:::
+::: {.arg-attrs role="cell"}
+List of `integer`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--random_state`
+:::
+::: {.arg-desc role="cell"}
+Random seed for reproducibility.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `0`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::::
+
+### NicheCompass Training Parameters
+
+Options for training the NicheCompass model.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_epochs`
+:::
+::: {.arg-desc role="cell"}
+Number of training epochs
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `100`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_epochs_all_gps`
+:::
+::: {.arg-desc role="cell"}
+Number of epochs during which all gene programs are used for model training.
+After that only active gene programs are retained.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `25`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_epochs_no_edge_recon`
+:::
+::: {.arg-desc role="cell"}
+Number of epochs during which the edge reconstruction loss is excluded from backpropagation for pretraining using the other loss components.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `0`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_epochs_no_cat_covariates_contrastive`
+:::
+::: {.arg-desc role="cell"}
+Number of epochs during which the categorical covariates contrastive loss is excluded from backpropagation for pretraining using the other loss components.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `5`
+
+[Min]{.arg-key} `0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--lr`
+:::
+::: {.arg-desc role="cell"}
+Learning rate
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.001`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `1.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--weight_decay`
+:::
+::: {.arg-desc role="cell"}
+Weight decay (L2 penalty).
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.001`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--edge_val_ratio`
+:::
+::: {.arg-desc role="cell"}
+Fraction of the data that is used as validation set on edge-level. The rest of the data will be used as training set on edge-level.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.1`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `1.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--node_val_ratio`
+:::
+::: {.arg-desc role="cell"}
+Fraction of the data that is used as validation set on node-level. The rest of the data will be used as training set on node-level.
+:::
+::: {.arg-attrs role="cell"}
+`double`
+
+[Default]{.arg-key} `0.1`
+
+[Min]{.arg-key} `0.0`
+
+[Max]{.arg-key} `1.0`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--edge_batch_size`
+:::
+::: {.arg-desc role="cell"}
+Batch size for the edge-level dataloaders.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `256`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--node_batch_size`
+:::
+::: {.arg-desc role="cell"}
+Batch size for the node-level dataloaders.
+If not provided, is automatically determined based on `--edge_batch_size`.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Min]{.arg-key} `1`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--n_sampled_neighbors`
+:::
+::: {.arg-desc role="cell"}
+Number of neighbors that are sampled during model training from the spatial neighborhood graph.
+If set to -1, all direct neighbors are included.
+:::
+::: {.arg-attrs role="cell"}
+`integer`
+
+[Default]{.arg-key} `-1`
+
+[Min]{.arg-key} `-1`
+:::
+::::
+:::::
+
+### Clustering options
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obs_cluster`
+:::
+::: {.arg-desc role="cell"}
+Prefix for the .obs keys under which to add the cluster labels. Newly created columns in .obs will
+be created from the specified value for '--obs_cluster' suffixed with an underscore and one of the resolutions
+resolutions specified in '--leiden_resolution'.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"nichecompass_leiden"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--leiden_resolution`
+:::
+::: {.arg-desc role="cell"}
+Control the coarseness of the clustering. Higher values lead to more clusters.
+:::
+::: {.arg-attrs role="cell"}
+List of `double`
+
+[Default]{.arg-key} `1.0`
+
+[Separator]{.arg-key} `";"`
+:::
+::::
+:::::
+
+### Umap options
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsm_umap`
+:::
+::: {.arg-desc role="cell"}
+In which .obsm slot to store the resulting UMAP embedding.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"X_leiden_nichecompass_umap"`
+:::
+::::
+:::::
+
+### Neighbour calculation
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--uns_neighbors`
+:::
+::: {.arg-desc role="cell"}
+In which .uns slot to store various neighbor output objects.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"nichecompass_neighbors"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsp_neighbor_distances`
+:::
+::: {.arg-desc role="cell"}
+In which .obsp slot to store the distance matrix between the resulting neighbors.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"nichecompass_distances"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--obsp_neighbor_connectivities`
+:::
+::: {.arg-desc role="cell"}
+In which .obsp slot to store the connectivities matrix between the resulting neighbors.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"nichecompass_connectivities"`
+:::
+::::
+:::::
+
+### Outputs
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output`
+:::
+::: {.arg-desc role="cell"}
+Destination path to the output.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+
+[Example]{.arg-key} `"output.h5mu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_model`
+:::
+::: {.arg-desc role="cell"}
+Directory to save the trained NicheCompass model.
+:::
+::: {.arg-attrs role="cell"}
+`file` [required]{.arg-required}
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--output_obsm_embedding`
+:::
+::: {.arg-desc role="cell"}
+Key of the obsm field where the latent / gene program representation of active gene programs will be stored after NicheCompass model training.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"nichecompass_latent"`
+:::
+::::
+:::::
+
+### Compute
+
+Options controlling which implementation of each step runs.
+
+::::: {.arg-table role="table"}
+:::: {.arg-row .arg-head role="row"}
+::: {.arg-name role="columnheader"}
+Name
+:::
+::: {.arg-desc role="columnheader"}
+Description
+:::
+::: {.arg-attrs role="columnheader"}
+Attributes
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--device_type`
+:::
+::: {.arg-desc role="cell"}
+Which implementation to use for the steps that have both a CPU and a GPU
+variant (normalization, log1p, scaling, highly variable features, PCA,
+neighbors, BBKNN, Harmony, Leiden clustering and UMAP):
+
+  * `cpu` (default): the scanpy implementation.
+  * `gpu`: the rapids-singlecell implementation from the
+    `openpipeline_rapids` package.
+
+Selecting `gpu` requires a CUDA-capable NVIDIA GPU on every executor that
+runs a GPU-labelled process; there is no automatic fallback to CPU. The
+GPU processes also need the container runtime to be given access to the
+devices, which is done by adding `-c src/workflows/utils/gpu.config` to
+the Nextflow command.
+:::
+::: {.arg-attrs role="cell"}
+`string`
+
+[Default]{.arg-key} `"cpu"`
+
+[Choices]{.arg-key} `"cpu"`, `"gpu"`
+:::
+::::
+:::: {.arg-row role="row"}
+::: {.arg-name role="cell"}
+`--managed_memory`
+:::
+::: {.arg-desc role="cell"}
+Only used with `--device_type gpu`. Allocate GPU memory with RMM managed
+memory from the start. Managed memory lets data that does not fit in VRAM
+spill to host RAM, at the cost of speed. By default, each GPU step runs
+with regular GPU memory and only switches to managed memory, retrying
+once, if the GPU runs out of memory.
+:::
+::: {.arg-attrs role="cell"}
+`boolean_true`
+:::
+::::
+:::::
+
+## Authors
+
+
+  * Dorien Roosen [{{< fa brands github >}}](https://github.com/dorien-er) [{{< fa brands linkedin >}}](https://linkedin.com/in/dorien-roosen) (author)
+
+## Example commands
+
+You can run the pipeline using `nextflow run`.
+
+### View help
+
+You can use `--help` as a parameter to get an overview of the possible parameters.
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -main-script target/nextflow/workflows/spatial_domains/nichecompass_leiden/main.nf \
+  --help
+```
+
+### Run command
+
+::: {.callout-note appearance="simple" title="Create a params.yaml"}
+The command below reads this component's arguments from a `params.yaml` file. To create one:
+
+- generate it with the form on [Viash Hub](https://www.viash-hub.com/packages/openpipeline_spatial/v1.0.0/components/workflows/spatial_domains/nichecompass_leiden);
+- see examples of using params files in the [guides](/guides/index.qmd);
+- run several samples in one go with a [`param_list`](/guides/process-many-samples.qmd).
+:::
+
+Run locally with:
+
+```bash
+nextflow run openpipelines-bio/openpipeline_spatial \
+  -r v1.0.0 -latest \
+  -profile docker \
+  -main-script target/nextflow/workflows/spatial_domains/nichecompass_leiden/main.nf \
+  -params-file params.yaml
+```
+
+::: {.callout-note appearance="simple" title="Other backends and platforms"}
+Replace `-profile docker` with `-profile podman` or `-profile singularity` depending on the desired backend. To run on Seqera Platform or through Viash Hub, see the [guides](/guides/index.qmd).
+:::

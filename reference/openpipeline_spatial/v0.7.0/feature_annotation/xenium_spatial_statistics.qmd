@@ -7,7 +7,7 @@ toc: true
 namespace: "Feature annotation"
 description: "Calculate various spatial statistics from Xenium data including cell morphology ratios, position-based features, local density metrics, and global spatial patterns. This component expects a MuData object with a pre-computed spatial neighborhood graph in `.obsp`."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

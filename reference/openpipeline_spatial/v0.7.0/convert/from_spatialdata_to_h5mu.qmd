@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Reads in the Tables field stored in a SpatialData object and converts it to an h5mu file."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

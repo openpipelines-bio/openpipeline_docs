@@ -7,7 +7,7 @@ toc: true
 namespace: "Neighbors"
 description: "Combine spatial and expression neighborhood graphs into a single graph for use in downstream clustering or trajectory analysis."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Converts the output from 10X Genomics Xenium dataset into a SpatialData objcet. By default, the following files will be converted:"
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

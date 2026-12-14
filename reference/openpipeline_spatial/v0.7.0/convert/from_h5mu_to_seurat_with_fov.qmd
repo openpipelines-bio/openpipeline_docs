@@ -7,7 +7,7 @@ toc: true
 namespace: "Convert"
 description: "Converts a single modality of an h5mu file into a Seurat object with a Field of View (FOV) built from centroid coordinates of spatially-resolved single cells."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}

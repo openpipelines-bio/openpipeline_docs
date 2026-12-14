@@ -7,7 +7,7 @@ toc: true
 namespace: "Feature annotation"
 description: "Calculate spatial autocorrelation for genes using Moran's I or Geary's C. This allows identifying spatially variable genes."
 type: "module"
-latest: "true"
+latest: "false"
 ---
 
 ::: {.column-margin}
