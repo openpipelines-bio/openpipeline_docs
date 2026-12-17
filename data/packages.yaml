@@ -12,8 +12,8 @@
 #   source repo   -> https://github.com/{org}/{name}
 #   built package -> https://packages.viash-hub.com/{viash_hub_owner}/{name}
 #
-# openpipeline_rapids is intentionally absent until it has a published
-# viash-hub release. Add its name to the list below when it does.
+# Adding a package here also needs a matching generate step in
+# .github/workflows/generate-reference.yml.
 
 org: openpipelines-bio # GitHub org holding the source repos (author files)
 viash_hub_owner: vsh # packages.viash-hub.com owner of the built packages
@@ -24,4 +24,4 @@ packages:
   - openpipeline_spatial
   - openpipeline_qc
   - openpipeline_composed
-  # - openpipeline_rapids  # TODO: uncomment once it has a published viash-hub release
+  - openpipeline_rapids

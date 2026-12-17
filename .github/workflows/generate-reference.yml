@@ -12,9 +12,8 @@ name: Generate reference
 # Packages are cloned from viash-hub (public, no credentials) at the tag, which
 # ships the built target/ the generator reads. The package set + viash-hub owner
 # come from the registry (data/packages.yaml, read via scripts/packages.py) —
-# the single source of truth. openpipeline_rapids is intentionally absent there
-# until it has a published release; add it to the registry AND add a matching
-# generate step pair below when it does.
+# the single source of truth. When you add a package to the registry, also add
+# its generate steps below.
 #
 # Requires repo secret GTHB_PAT only for `viash_pro_token`: the generator clones
 # the private viash-io/viash_tools repo with it. Package fetching needs no auth.
@@ -217,6 +216,22 @@ jobs:
           repository: openpipelines-bio/openpipeline_composed
           ref: ${{ steps.plan.outputs.openpipeline_composed_tag }}
           clean: false
+
+      # openpipeline_rapids ships components only (preprocessing/*, tools/*,
+      # squidpy/*): no workflows namespace since v0.2.0, so a modules pass is enough.
+      - name: Generate — openpipeline_rapids (modules)
+        if: steps.plan.outputs.openpipeline_rapids_build == 'true'
+        uses: viash-io/viash-actions/pro/generate-documentation-qmd@v6
+        with:
+          project_directory: openpipeline_rapids
+          query: '^(?!workflows|test_workflows)'
+          output_dir: ../openpipeline_docs/reference/openpipeline_rapids/${{ steps.plan.outputs.openpipeline_rapids_tag }}/
+          dest_path: "{namespace}/{name}.qmd"
+          viash_pro_token: ${{ secrets.GTHB_PAT }}
+          tools_version: main_build
+          repository: openpipelines-bio/openpipeline_rapids
+          ref: ${{ steps.plan.outputs.openpipeline_rapids_tag }}
+          clean: true
 
       # Post-process each newly built version: (1) drop the generator's
       # per-version index.qmd (its globs assume a different layout — we use a
