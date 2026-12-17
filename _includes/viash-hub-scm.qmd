@@ -1,0 +1,26 @@
+<!-- Shared Viash Hub SCM snippet, included by get-started/index.qmd and
+guides/running-pipelines.qmd. Edit here so the two pages can't drift apart. -->
+
+```bash
+mkdir -p "$HOME/.nextflow"
+cat >> "$HOME/.nextflow/scm" <<'EOM'
+providers.vsh.platform = "github"
+providers.vsh.server = "https://packages.viash-hub.com"
+EOM
+```
+
+The `https://` in the server address is required.
+
+::: {.callout-note appearance="simple" title="Set this up before? Update your config"}
+Viash Hub now serves a GitHub-compatible API, so the older `platform = "gitea"`
+configuration no longer works. With the old configuration, `nextflow run` and
+`nextflow pull` fail for any version that isn't already in your local cache:
+
+```
+Remote resource not found: https://packages.viash-hub.com/repos/vsh/<package>/raw/main.nf?ref=<version>
+```
+
+Running the snippet above fixes this: the lines it appends take precedence.
+To keep the file tidy, also remove the old `providers.vsh.platform = "gitea"` and
+`providers.vsh.server = "packages.viash-hub.com"` lines from `~/.nextflow/scm`.
+:::

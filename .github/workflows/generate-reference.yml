@@ -50,6 +50,9 @@ jobs:
       # Scan viash-hub for each package's latest tag. If reference/<pkg>/<tag>/
       # already exists, skip it (cached); otherwise clone that tag for the
       # generate steps below. Per-package build flag + tag go to $GITHUB_OUTPUT.
+      # Tags are listed with `git ls-remote`, not viash-hub's HTTP API: the API
+      # style has changed before (Gitea /api/v1 -> GitHub-style), the git
+      # protocol has not, and it needs no pagination.
       - name: Plan versions
         id: plan
         env:
@@ -61,8 +64,8 @@ jobs:
           # of truth) — see data/packages.yaml / scripts/packages.py.
           OWNER=$(python3 openpipeline_docs/scripts/packages.py viash-hub-owner)
           for pkg in $(python3 openpipeline_docs/scripts/packages.py names); do
-            latest=$(curl -sf "https://packages.viash-hub.com/api/v1/repos/$OWNER/$pkg/tags?limit=100" \
-              | python3 -c "import sys,json,re; ts=[t['name'] for t in json.load(sys.stdin) if re.match(r'v?\d+\.\d+', t['name'])]; print(sorted(ts, key=lambda v:[int(x) for x in re.findall(r'\d+', v)])[-1])")
+            latest=$(git ls-remote --tags --refs "https://packages.viash-hub.com/$OWNER/$pkg.git" \
+              | python3 -c "import sys,re; ts=[l.split('refs/tags/')[1] for l in sys.stdin.read().splitlines() if re.match(r'v?\d+\.\d+', l.split('refs/tags/')[1])]; print(sorted(ts, key=lambda v:[int(x) for x in re.findall(r'\d+', v)])[-1])")
             echo "${pkg}_tag=$latest" >> "$GITHUB_OUTPUT"
             if [ "$FORCE" != "true" ] && [ -d "openpipeline_docs/reference/$pkg/$latest" ]; then
               echo "$pkg: $latest already in docs — skipping (cached)"

@@ -108,13 +108,7 @@ In that case you need to swap the `-profile docker` flag in the commands below f
 
 Finally, tell Nextflow how to locate workflows on Viash Hub:
 
-```bash
-mkdir -p "$HOME/.nextflow"
-cat >> "$HOME/.nextflow/scm" <<'EOM'
-providers.vsh.platform = "gitea"
-providers.vsh.server = "packages.viash-hub.com"
-EOM
-```
+{{< include /_includes/viash-hub-scm.qmd >}}
 
 ## Example setup
 
