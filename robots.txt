@@ -1,3 +1,4 @@
-# Draft site — keep out of search engines while under review.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://openpipelines.bio/sitemap.xml

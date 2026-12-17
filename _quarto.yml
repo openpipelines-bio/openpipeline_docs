@@ -7,7 +7,7 @@ project:
   # before every render, so it always reflects the versions currently on disk.
   pre-render:
     - python3 scripts/gen_versions_manifest.py
-  # Draft site: ship a crawler-blocking robots.txt into the build output.
+  # Ship robots.txt (allow all, points crawlers to sitemap.xml) into the build output.
   resources:
     - robots.txt
     # Shared single-cell/spatial flow widget, loaded by index.qmd and
@@ -25,8 +25,8 @@ website:
   title: "OpenPipelines"
   description: "Best-practice workflows for single-cell and spatial multi-omics data"
   image: images/logo.svg
-  # Draft rebuild — deploys to its own GitHub Pages project URL, NOT the
-  # production custom domain (openpipelines.bio, served from the `website` repo).
+  # Production URL: publish.yml deploys to GitHub Pages under this custom domain.
+  # Quarto also uses it for sitemap.xml and canonical links.
   site-url: https://openpipelines.bio
   repo-url: https://github.com/openpipelines-bio/openpipeline_docs
   repo-actions: none
@@ -132,10 +132,6 @@ format:
     toc: true
     grid:
       content-mode: standard
-    # Draft site: ask search engines not to index or follow any page.
-    include-in-header:
-      - text: |
-          <meta name="robots" content="noindex, nofollow">
     # Per-page reference version switcher (no-ops on non-reference pages).
     include-after-body:
       - reference-versions.html

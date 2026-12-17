@@ -1,18 +1,20 @@
 # openpipeline_docs
 
-Draft next-generation documentation site for the **OpenPipelines** ecosystem,
-covering single-cell (`openpipeline`) and spatial (`openpipeline_spatial`), plus
-the cross-cutting `openpipeline_qc`, `openpipeline_rapids`, and
-`openpipeline_composed` packages.
+Source of the documentation site for the **OpenPipelines** ecosystem, published
+at <https://openpipelines.bio>. It covers single-cell (`openpipeline`) and
+spatial (`openpipeline_spatial`), plus the cross-cutting `openpipeline_qc`,
+`openpipeline_rapids`, and `openpipeline_composed` packages.
 
-This is a **from-scratch rebuild** and does not touch the current production site
-in [`openpipelines-bio/website`](https://github.com/openpipelines-bio/website).
+Every push to `main` is rendered with Quarto and deployed to GitHub Pages by
+`.github/workflows/publish.yml`. This site replaces the previous website
+([`openpipelines-bio/website`](https://github.com/openpipelines-bio/website),
+now archived).
 
 ## Why a rebuild
 
-The current docs mix a single guided path with dev-facing detail, the narrative
-has drifted from the code (broken component links, renamed workflows), and the
-reference is one flat 150-row table. This site reorganizes around the
+The previous docs mixed a single guided path with dev-facing detail, the narrative
+had drifted from the code (broken component links, renamed workflows), and the
+reference was one flat 150-row table. This site reorganizes around the
 [Diátaxis](https://diataxis.fr) model and unifies all five packages into one
 information architecture, with the package surfaced as a **facet** rather than a
 separate silo.
@@ -33,7 +35,8 @@ reference/           AUTO-GENERATED per package (see below), do not hand-edit
   openpipeline_rapids/
   openpipeline_composed/
 contributing/        how to add components / pipelines / tests
-design/mockup.html   the clickable design prototype this scaffold implements
+data/packages.yaml   package registry read by the generation scripts
+scripts/             reference post-processing and other site tooling
 ```
 
 ## Building locally
@@ -45,17 +48,19 @@ quarto preview      # live preview on http://localhost:4200
 quarto render       # build to _site/
 ```
 
-## Reference generation (to be wired up)
+## Reference generation
 
-The `reference/<package>/` folders are **populated by each package's release
-workflow**, not by hand. Each of the five repositories runs
-`viash-io/viash-actions/pro/generate-documentation-qmd` and opens a PR here that
-writes `reference/<package>/<namespace>/<name>.qmd`. This keeps the reference
-from ever drifting from the source configs.
+The `reference/<package>/<version>/` folders are **generated, not written by
+hand**. `.github/workflows/generate-reference.yml` runs every Monday and can be
+started manually (`workflow_dispatch`). For each package in `data/packages.yaml`
+it looks up the latest release tag on Viash Hub. If that version is not in
+`reference/` yet, it:
 
-See `.github/workflows/README.md` for the wiring plan.
+1. clones the package at that tag and runs
+   `viash-io/viash-actions/pro/generate-documentation-qmd` on its built `target/`,
+2. post-processes the pages with the scripts in `scripts/`, and
+3. opens a PR ("Add reference for new package versions") with the new version
+   folder.
 
-## Status
-
-Scaffold + design mockup. Narrative content is partially ported from the current
-site and partially placeholder, see individual pages.
+Older versions stay in place, so the reference pages can switch between
+versions. This keeps the reference from drifting from the package configs.
