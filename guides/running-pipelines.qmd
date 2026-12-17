@@ -20,20 +20,14 @@ Run on your own machine, an HPC node, or a cloud VM. You need Nextflow and Docke
 (see the [Quickstart](../get-started/index.qmd) for the install), and a one-time
 registration of the Viash Hub source:
 
-```bash
-mkdir -p "$HOME/.nextflow"
-cat >> "$HOME/.nextflow/scm" <<'EOM'
-providers.vsh.platform = "gitea"
-providers.vsh.server = "packages.viash-hub.com"
-EOM
-```
+{{< include /_includes/viash-hub-scm.qmd >}}
 
 Then launch any workflow by pointing `-main-script` at it and passing your
 parameters:
 
 ```bash
 nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
-  -r v4.2.0 -latest -profile docker \
+  -r v5.0.0 -latest -profile docker \
   -main-script target/nextflow/workflows/multiomics/process_samples/main.nf \
   -params-file params.yaml --publish_dir results/
 ```
@@ -51,7 +45,7 @@ No local install. Set up a [compute environment](https://docs.seqera.io/platform
 
 ```bash
 tw launch https://packages.viash-hub.com/vsh/openpipeline \
-  --revision 4.2.0 --pull-latest \
+  --revision v5.0.0 --pull-latest \
   --main-script target/nextflow/workflows/multiomics/process_samples/main.nf \
   --compute-env <your-env-id> --params-file params.yaml
 ```

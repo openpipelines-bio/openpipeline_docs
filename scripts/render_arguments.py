@@ -28,7 +28,7 @@ import sys
 
 import yaml
 
-from compose_viz import RAW, fetch
+from compose_viz import fetch
 
 LIST_ITEM = re.compile(r'^\s*([*+-]|\d+[.)])\s')
 # The generator titles the section "Argument group" when there is only one.
@@ -222,7 +222,7 @@ def process_page(page, config):
 
 def fetch_config(pkg, version, namespace, name):
     for runner in ("nextflow", "executable"):
-        txt = fetch(f"{RAW}/{pkg}/raw/tag/{version}/target/{runner}/{namespace}/{name}/.config.vsh.yaml")
+        txt = fetch(pkg, version, f"target/{runner}/{namespace}/{name}/.config.vsh.yaml")
         if txt:
             return yaml.safe_load(txt)
     return None

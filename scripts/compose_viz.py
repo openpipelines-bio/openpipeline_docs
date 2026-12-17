@@ -17,7 +17,9 @@ pages without a diagram are touched.
 Usage: python3 scripts/compose_viz.py [--force] [path ...]   (default: reference)
 """
 
+import base64
 import glob
+import json
 import os
 import re
 import sys
@@ -25,16 +27,21 @@ import urllib.request
 
 import yaml
 
-RAW = "https://packages.viash-hub.com/vsh"
+# viash-hub serves a GitHub-style contents API: file content comes back base64
+# encoded in a JSON envelope. (The old Gitea /raw/tag/ routes are gone.)
+CONTENTS = "https://packages.viash-hub.com/repos/vsh"
 LOOPVARS = {"component", "channel_in", "channel_out", "channel_out_integrated", "acc", "it", "ch"}
 _CACHE = {}
 
 
-def fetch(url):
+def fetch(pkg, version, path):
+    """Text of <path> in <pkg> at tag <version> on viash-hub, or None if unavailable."""
+    url = f"{CONTENTS}/{pkg}/contents/{path}?ref={version}"
     if url in _CACHE:
         return _CACHE[url]
     try:
-        out = urllib.request.urlopen(url, timeout=30).read().decode("utf-8")
+        data = json.load(urllib.request.urlopen(url, timeout=30))
+        out = base64.b64decode(data["content"]).decode("utf-8")
     except Exception:
         out = None
     _CACHE[url] = out
@@ -157,8 +164,8 @@ def _substitute(nodes, edges, s, sub_nodes, sub_edges):
 
 
 def resolve(pkg, version, full, root, visited):
-    cfg = fetch(f"{RAW}/{pkg}/raw/tag/{version}/src/{full}/config.vsh.yaml")
-    main = fetch(f"{RAW}/{pkg}/raw/tag/{version}/src/{full}/main.nf")
+    cfg = fetch(pkg, version, f"src/{full}/config.vsh.yaml")
+    main = fetch(pkg, version, f"src/{full}/main.nf")
     if not cfg or not main:
         return set(), set(), set()
     nodes, edges, optional, external = parse_dataflow(main, depmap(cfg))
@@ -167,7 +174,7 @@ def resolve(pkg, version, full, root, visited):
             continue                                   # avoid cycles / external → keep node
         if os.path.exists(f"{root}/{n}.qmd"):
             continue                                   # public (has a page) → keep node
-        submain = fetch(f"{RAW}/{pkg}/raw/tag/{version}/src/{n}/main.nf")
+        submain = fetch(pkg, version, f"src/{n}/main.nf")
         if not submain or "run_wf" not in submain:
             continue                                   # leaf component → keep node
         sn, se, so = resolve(pkg, version, n, root, visited | {full})
