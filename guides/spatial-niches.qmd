@@ -16,22 +16,47 @@ together).
 
 | Workflow / component | Use when |
 |---|---|
-| `niche/nichecompass_leiden` | Identify niches: embed cells niche-aware, then cluster |
-| [`nichecompass/gene_program_mask`](../reference/openpipeline_spatial/v0.7.0/nichecompass/gene_program_mask.qmd) | Prepare the gene-program mask the workflow consumes |
+| [`spatial_domains/nichecompass_leiden`](../reference/openpipeline_spatial/v1.0.1/workflows/spatial_domains/nichecompass_leiden.qmd) | Identify niches: embed cells niche-aware, then cluster |
+| [`nichecompass/gene_program_mask`](../reference/openpipeline_spatial/v1.0.1/nichecompass/gene_program_mask.qmd) | Prepare the gene-program mask the workflow consumes |
 
 ## Example: NicheCompass
 
-On a [spatially processed](process-spatial.qmd) object (with
+The workflow needs a gene-program mask, so build that first. By default,
+`gene_program_mask` downloads the OmniPath, NicheNet and CollecTRI gene programs
+from their databases. It also builds a MeBocost mask, which needs local metabolite
+files (`--input_metabolite_enzymes` and `--input_metabolite_sensors`), so turn it
+off if you don't have them:
+
+```bash
+nextflow run https://packages.viash-hub.com/vsh/openpipeline_spatial.git \
+  -r v1.0.1 -latest -profile docker \
+  -main-script target/nextflow/nichecompass/gene_program_mask/main.nf \
+  --species human \
+  --create_mebocost_gene_program_mask false \
+  --output gp_mask.json \
+  --publish_dir results/
+```
+
+For mouse data, use `--species mouse` and pass a human-to-mouse ortholog table with
+`--input_gene_orthologs_mapping_file`.
+
+Then run the workflow on a [spatially processed](process-spatial.qmd) object (with
 coordinates in `.obsm["spatial"]`):
 
 ```bash
 nextflow run https://packages.viash-hub.com/vsh/openpipeline_spatial.git \
-  -r v0.7.0 -latest -profile docker \
-  -main-script target/nextflow/workflows/niche/nichecompass_leiden/main.nf \
+  -r v1.0.1 -latest -profile docker \
+  -main-script target/nextflow/workflows/spatial_domains/nichecompass_leiden/main.nf \
+  --id cohort_01 \
   --input processed_spatial.h5mu \
+  --input_gp_mask results/gp_mask.json \
   --output niches.h5mu \
+  --output_model nichecompass_model \
   --publish_dir results/
 ```
+
+`--output_model` is required: the workflow saves the trained NicheCompass model to
+this directory, so you can reuse it later.
 
 ## Key choices
 
@@ -40,6 +65,9 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline_spatial.git \
 - **Gene programs**: `nichecompass/gene_program_mask` builds the mask of
   co-acting gene sets the model reasons over; the workflow embeds cells into a
   niche-aware latent space from it and clusters them.
+- **GPU**: NicheCompass trains on a GPU when the container can see one.
+  `--device_type gpu` also runs the neighbors, Leiden and UMAP steps on the GPU,
+  with rapids-singlecell. See [Speed up with GPUs](gpu.qmd).
 
 ## Output
 
