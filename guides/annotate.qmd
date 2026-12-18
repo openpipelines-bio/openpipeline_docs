@@ -27,7 +27,20 @@ automatically by transferring labels from an annotated reference.
 
 CellTypist ships pretrained models (browse them at
 [celltypist.org](https://www.celltypist.org/models)), so it needs no reference of
-your own:
+your own. `--model` takes a local `.pkl` file: the workflow does not download a
+model by name, so download it first:
+
+```bash
+curl -fLO https://celltypist.cog.sanger.ac.uk/models/Pan_Immune_CellTypist/v2/Immune_All_Low.pkl
+```
+
+The download URL of every model is listed in
+[models.json](https://celltypist.cog.sanger.ac.uk/models/models.json). If you have
+the `celltypist` Python package installed,
+`celltypist.models.download_models(model="Immune_All_Low.pkl")` does the same and
+saves the model to `~/.celltypist/data/models/`.
+
+Then run the workflow:
 
 ```bash
 nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
@@ -35,10 +48,21 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
   -main-script target/nextflow/workflows/annotation/celltypist/main.nf \
   --id cohort_01 \
   --input cohort_01_integrated.h5mu \
-  --model "Immune_All_Low.pkl" \
+  --model Immune_All_Low.pkl \
+  --input_var_gene_names gene_symbol \
+  --sanitize_ensembl_ids false \
   --output cohort_01_annotated.h5mu \
   --publish_dir results/
 ```
+
+The pretrained models use gene symbols. Data ingested with OpenPipelines has
+Ensembl gene IDs as the `.var` index and the symbols in the `gene_symbol` column:
+
+- `--input_var_gene_names gene_symbol` tells CellTypist to match on the symbols.
+  Without it, too few genes match the model and the run fails.
+- `--sanitize_ensembl_ids false` is needed whenever you match on gene symbols. The
+  default, `true`, strips version numbers from Ensembl IDs and fails when gene names
+  are not unique, which is common for gene symbols.
 
 ## Key choices
 
