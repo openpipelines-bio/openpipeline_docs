@@ -49,6 +49,7 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
   pipeline; see [Run a turnkey pipeline](turnkey.qmd#generate-a-reference-atlas).
 - **Consensus.** `parallel_annotation` runs several methods and votes; this is robust when
   no single method is clearly best.
+- **Running on a GPU?** See [Speed up with GPUs](gpu.qmd).
 
 ## Output
 

@@ -1,74 +1,232 @@
 ---
 title: "Speed up with GPUs"
-description: "Enable GPU acceleration for GPU-capable components today; rapids-singlecell coming soon."
+description: "Run compute-heavy steps on an NVIDIA GPU with --device_type gpu."
 order: 86
 ---
 
-[all packages]{.pkg-tag}
+[<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline}
+[<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial}
+[<span class="swatch openpipeline_rapids"></span>`openpipeline_rapids`]{.pkg-tag .pkg-openpipeline_rapids}
 
-There are two paths to GPU acceleration: components that wrap **natively
-GPU-capable tools** (available today), and GPU drop-ins for the remaining steps
-via `openpipeline_rapids` (coming soon).
+Many workflows can run their compute-heavy steps, such as PCA, neighbors, Leiden
+clustering, and UMAP, on an NVIDIA GPU. You need two things:
 
-## The `gpu` label
+1. `--device_type gpu`, to select the GPU version of these steps.
+2. A `gpu.config` file, to give the containers access to the GPU.
 
-Several components wrap tools that natively support GPU acceleration, for
-example `cellbender`, `scvi`, `scanvi`, `scarches`, and `celltypist`. These
-already carry a **`gpu` label** (alongside their usual CPU/memory labels), which
-marks them as able to run on a GPU. The `gpu` label works like the other
-resource labels, which have their own [Tune compute resources](tune-resources.qmd)
-guide.
+GPUs pay off most on large cohorts (hundreds of thousands of cells and up), where
+these steps take most of the run time. For small datasets, the CPU is simpler and
+fast enough.
 
-By default they still run on CPU. To actually schedule them onto a GPU, adjust
-the Nextflow config to request GPU resources for the `gpu` label, using the
-[`accelerator`](https://www.nextflow.io/docs/latest/process.html#accelerator)
-directive:
+::: {.callout-note}
+## Requirements
+- `openpipeline` v5.0.0 or later, or `openpipeline_spatial` v1.0.0 or later.
+- An x86_64 machine with an NVIDIA GPU of the Turing generation or newer.
+- NVIDIA driver 580 or later: the containers use CUDA 13.
+- For Docker or Podman, the
+  [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+
+To check your setup, run
+`docker run --rm --gpus all ubuntu nvidia-smi`. It should list your GPU.
+:::
+
+## Example: integrate on a GPU
+
+First save this configuration next to where you launch the run. It applies to all
+steps with the `gpu` label:
+
+::: {.panel-tabset}
+
+## Docker
 
 ```groovy
 // gpu.config
 process {
   withLabel: gpu {
     accelerator = 1
-    // plus any executor- / runtime-specific GPU settings
+    containerOptions = '--gpus all'
   }
 }
 ```
 
+## Singularity / Apptainer
+
+```groovy
+// gpu.config
+process {
+  withLabel: gpu {
+    accelerator = 1
+    containerOptions = '--nv'
+  }
+}
+```
+
+## Podman
+
+```groovy
+// gpu.config
+process {
+  withLabel: gpu {
+    accelerator = 1
+    containerOptions = '--device nvidia.com/gpu=all'
+  }
+}
+```
+
+This needs a
+[CDI specification](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html)
+for your GPU.
+
+## AWS Batch / Kubernetes
+
+```groovy
+// gpu.config
+process {
+  withLabel: gpu {
+    accelerator = 1
+  }
+}
+```
+
+Here the platform gives the container access to the GPU, so leave out
+`containerOptions`.
+
+:::
+
+`accelerator` requests a GPU from the platform or scheduler, and `containerOptions`
+passes it on to the container. On an HPC cluster, you may also need to select a GPU
+queue or add scheduler options; see the
+[Nextflow `accelerator` documentation](https://www.nextflow.io/docs/latest/reference/process.html#accelerator).
+
+Then add `--device_type gpu` and `-c gpu.config` to the run:
+
 ```bash
 nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
-  -r v4.2.0 -latest -profile docker \
-  -main-script target/nextflow/workflows/integration/scvi_leiden/main.nf \
-  --input cohort_01_multisample.h5mu --output cohort_01_integrated.h5mu \
+  -r v5.0.0 -latest -profile docker \
+  -main-script target/nextflow/workflows/integration/harmony_leiden/main.nf \
+  --id cohort_01 \
+  --input cohort_01_processed.h5mu \
+  --obs_covariates "sample_id" \
+  --output cohort_01_integrated.h5mu \
+  --publish_dir results/ \
+  --device_type gpu \
+  -c gpu.config
+```
+
+Harmony, neighbors, Leiden clustering, and UMAP now run on the GPU.
+
+::: {.callout-important}
+With `--device_type gpu` there is no fallback to the CPU: if a container can't
+access a GPU, the run fails.
+:::
+
+## What runs on the GPU
+
+`--device_type` (`cpu` or `gpu`, default `cpu`) is available on these workflows:
+
+| Stage | Workflows | Steps on the GPU |
+|---|---|---|
+| [Sample processing](process-samples.qmd) | `multiomics/process_samples`, `multiomics/process_batches`, `rna/rna_multisample` | Normalization, log1p, scaling, highly variable genes; also PCA, neighbors, and UMAP in the `multiomics` workflows |
+| Clustering and embedding | `multiomics/dimensionality_reduction`, `multiomics/neighbors_leiden_umap` | Neighbors, UMAP; also PCA in `dimensionality_reduction` and Leiden in `neighbors_leiden_umap` |
+| [Integration](integrate.qmd) | All `integration/*_leiden` workflows | Neighbors (or BBKNN in `bbknn_leiden`), Leiden, UMAP; also Harmony in `harmony_leiden` |
+| [Annotation](annotate.qmd) | `annotation/celltypist` | Normalization, log1p |
+| | `annotation/harmony_knn` | Highly variable genes, PCA, Harmony, neighbors, Leiden, UMAP |
+| | `annotation/scvi_knn` | Highly variable genes, neighbors, Leiden, UMAP |
+| | `annotation/scanvi_scarches` | Neighbors, Leiden, UMAP |
+| [Spatial](#spatial) | `multiomics/spatial_process_samples`, `spatial_domains/nichecompass_leiden` | See [Spatial](#spatial) |
+
+The GPU versions come from the
+[`openpipeline_rapids`](../concepts/ecosystem.qmd) package, which uses
+[rapids-singlecell](https://rapids-singlecell.readthedocs.io/). Steps without a GPU
+version, such as filtering and doublet detection, always run on the CPU.
+
+### Tools with their own GPU support {#sec-native-gpu}
+
+Some tools can use a GPU by themselves, independent of `--device_type`. They have
+the `gpu` label too, so they get access to the GPU through `-c gpu.config`:
+
+| Component | Uses a GPU |
+|---|---|
+| `integrate/scvi`, `integrate/totalvi`, `integrate/scarches`, `integrate/totalvi_scarches`, `annotate/scanvi` | When one is available |
+| `integrate/harmonypy`, `annotate/celltypist`, `annotate/azimuth_panhuman` | When one is available |
+| `correction/cellbender_remove_background` | With `--cuda` |
+| `labels_transfer/xgboost` | With `--use_gpu true` |
+
+So for `integration/scvi_leiden`, `-c gpu.config` alone is enough to train the
+scVI model on the GPU. Add `--device_type gpu` to run the steps after it on the GPU
+as well.
+
+## GPU memory
+
+If a step doesn't fit in GPU memory, it is retried once with *managed memory*,
+which uses the memory of the host for the part that doesn't fit. This is slower. If
+you already know that your data is too large for the GPU, add `--managed_memory` to
+use managed memory from the start.
+
+This applies to the steps selected with `--device_type gpu`, not to the
+[tools with their own GPU support](#sec-native-gpu).
+
+## Differences with CPU results
+
+Results on a GPU can differ slightly from results on the CPU, because the
+implementations are not identical. This is most visible in the Harmony and UMAP
+embeddings, and in the clusters based on them. Use the same device for all runs
+that you want to compare.
+
+`-c gpu.config` can also change the results of a run with `--device_type cpu`, since
+[some tools](#sec-native-gpu), such as Harmony, use a GPU as soon as they can access
+one.
+
+## Spatial
+
+In `openpipeline_spatial`, these workflows have `--device_type` and
+`--managed_memory`:
+
+| Workflow | Steps on the GPU |
+|---|---|
+| `multiomics/spatial_process_samples` | The same as in `process_samples` |
+| `spatial_domains/nichecompass_leiden` | Neighbors, Leiden, UMAP |
+
+Other components can also use a GPU, with `-c gpu.config`:
+
+| Component | Uses a GPU |
+|---|---|
+| `nichecompass/nichecompass` | When one is available |
+| `cellcharter/cluster` | When one is available; change this with `--accelerator` |
+| `segmentation/cellpose_sam`, `segmentation/cellpose3` | With `--device_type gpu`; falls back to the CPU if there is no GPU |
+
+For spatial autocorrelation (Moran's I and Geary's C) on a GPU, use
+`squidpy/spatial_autocorr` from `openpipeline_rapids` instead of
+`feature_annotation/spatial_autocorr`. If you're building your own workflow, the
+`cpu_gpu_wrappers/feature_annotation/spatial_autocorr` wrapper lets you switch
+between the two with `--device_type`.
+
+## Use rapids components directly
+
+You can also run the components of `openpipeline_rapids` on their own, for example
+to compute a t-SNE:
+
+```bash
+nextflow run https://packages.viash-hub.com/vsh/openpipeline_rapids.git \
+  -r v0.4.0 -latest -profile docker \
+  -main-script target/nextflow/tools/tsne/main.nf \
+  --id cohort_01 \
+  --input cohort_01_processed.h5mu \
+  --output cohort_01_tsne.h5mu \
   --publish_dir results/ \
   -c gpu.config
 ```
 
-The exact settings depend on your executor (local, AWS Batch, or an HPC scheduler)
-and container runtime. See the
-[Nextflow accelerator / GPU documentation](https://www.nextflow.io/docs/latest/process.html#accelerator)
-for how to configure it on your platform.
+| Components | Selected by `--device_type gpu` |
+|---|---|
+| `preprocessing/`: `normalize_total`, `log1p`, `scale`, `highly_variable_genes`, `pca`, `neighbors`, `harmony_integrate`, `bbknn` | Yes |
+| `tools/`: `leiden`, `umap` | Yes |
+| `preprocessing/`: `calculate_qc_metrics`, `filter_cells`, `filter_genes`, `scrublet`, `regress_out` | No, only direct use |
+| `tools/`: `tsne` | No, only direct use |
+| `squidpy/`: `spatial_autocorr` | No, only direct use |
 
-## Coming soon: `openpipeline_rapids`
-
-::: {.callout-important}
-## Coming soon
-`openpipeline_rapids` is not released yet. This section previews what it will add.
-:::
-
-For the compute-heavy steps whose tools have **no native GPU path** (PCA,
-neighbor-graph construction, UMAP, and Leiden clustering), the
-[`openpipeline_rapids`](../concepts/ecosystem.qmd) package will provide
-GPU-accelerated drop-in replacements via
-[rapids-singlecell](https://rapids-singlecell.readthedocs.io/). It pins the core
-`openpipeline` as a Viash dependency, so the pattern will be the same standard
-[processing](process-samples.qmd) and [integration](integrate.qmd) flow with the
-accelerated components scheduled onto a GPU.
-
-GPU acceleration pays off on large cohorts (hundreds of thousands of cells and
-up), where these steps dominate wall-clock time. For small datasets the CPU
-workflows are simpler and fast enough.
-
-::: {.callout-note appearance="simple"}
-Until the package is released, the [reference](../reference/index.qmd) shows no
-`openpipeline_rapids` entries. Track progress on the package repo via Viash Hub.
+::: {.callout-warning}
+Don't combine `openpipeline_rapids` v0.2.0 or later with `openpipeline` v4.2.0 or
+earlier. The older components can read the files that the rapids components write,
+but fail when they write them back.
 :::

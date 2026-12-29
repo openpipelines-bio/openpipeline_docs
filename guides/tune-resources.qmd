@@ -76,31 +76,22 @@ The same `-c config` mechanism is how you point a run at cloud executors
 
 ## GPU acceleration
 
-Components that wrap natively GPU-capable tools, such as `cellbender`, `scvi`,
-`scanvi`, `scarches`, and `celltypist`, already carry a **`gpu` label** in
-addition to their CPU/memory labels. They run on CPU by default; to schedule
-them onto a GPU, request GPU resources for the `gpu` label with the
-[`accelerator`](https://www.nextflow.io/docs/latest/process.html#accelerator)
-directive in a config file:
+Steps that can use a GPU carry a **`gpu` label** in addition to their CPU and memory
+labels. The label doesn't request a GPU by itself. To give these steps access to a
+GPU, set `accelerator` and `containerOptions` for the label in a config file:
 
 ```groovy
 // gpu.config
 process {
   withLabel: gpu {
     accelerator = 1
-    // plus any executor- / runtime-specific GPU settings
+    containerOptions = '--gpus all'   // for Docker
   }
 }
 ```
 
-```bash
-nextflow run ... -c gpu.config
-```
-
-The exact settings depend on your executor and container runtime; see the
-[Nextflow accelerator / GPU documentation](https://www.nextflow.io/docs/latest/process.html#accelerator).
-GPU drop-ins for the steps whose tools have no native GPU path are covered in
-[Speed up with GPUs](gpu.qmd).
+[Speed up with GPUs](gpu.qmd) covers the requirements, the settings for other
+container runtimes and AWS Batch or Kubernetes, and which steps run on a GPU.
 
 ## Set resources on your own component
 

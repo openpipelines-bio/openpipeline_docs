@@ -93,6 +93,8 @@ see variation across the full cohort:
 **CITE-seq.** Protein (ADT) counts are normalized with CLR alongside the RNA
 steps automatically.
 
+**Running on a GPU?** See [Speed up with GPUs](gpu.qmd).
+
 ## Output
 
 One merged `.h5mu`: normalized counts in `.layers["log_normalized"]`, selected
