@@ -7,7 +7,7 @@ order: 20
 [<span class="swatch openpipeline_qc"></span>`openpipeline_qc`]{.pkg-tag .pkg-openpipeline_qc}
 
 The **`openpipeline_qc`** package renders a standalone HTML quality-control report
-from an [ingested](ingest-10x.qmd) `.h5mu` (count and feature distributions, and
+from [ingested](ingest-10x.qmd) `.h5mu` files (count and feature distributions, and
 mitochondrial and ribosomal fractions), so you can pick sensible cutoffs before
 [sample processing](process-samples.qmd).
 
@@ -15,24 +15,28 @@ mitochondrial and ribosomal fractions), so you can pick sensible cutoffs before
 
 | Workflow | Use when |
 |---|---|
-| [`generate_qc_report`](../reference/openpipeline_qc/v0.4.0/workflows/generate_qc_report.qmd) | Any ingested `.h5mu`; you name the ingestion method the data came from |
+| [`generate_qc_report`](../reference/openpipeline_qc/v0.4.0/workflows/generate_qc_report.qmd) | `.h5mu` files from `cellranger_multi`, Xenium, CosMx, or Visium ingestion |
 
 For spatial data, use the spatial ingestion methods; see
 [Generate a spatial QC report](qc-report-spatial.qmd).
 
 ## Example: report for a cohort
 
-To render one report across two ingested samples, list both inputs
-and name the ingestion method they came from (`cellranger_multi` here):
+To render one report across two ingested samples, pass a
+[`param_list`](process-many-samples.qmd) with one entry per sample, and set the
+ingestion method once for all of them:
 
 ```yaml
 # params.yaml
-id: cohort_01
-input:
-  - results/ingestion/sample_A.h5mu
-  - results/ingestion/sample_B.h5mu
+param_list:
+  - id: sample_A
+    input: results/ingestion/sample_A.h5mu
+  - id: sample_B
+    input: results/ingestion/sample_B.h5mu
 ingestion_method: cellranger_multi
-output_qc_report: qc_report.html
+var_gene_names: gene_symbol
+output_qc_report: qc_report_*.html
+output_processed_h5mu: qc_h5mu
 publish_dir: results/
 ```
 
@@ -43,20 +47,47 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline_qc.git \
   -params-file params.yaml
 ```
 
+Each `id` becomes the sample ID in the report. The `*` in `output_qc_report` is
+required: the workflow can write [several reports](#output), and replaces it with
+a number.
+
 ## Key choices
 
-- **Ingestion method** is required: name the method the data came from
-  (`cellranger_multi`, `cellranger`, `bd_rhapsody`, and others); for spatial input, see
-  [Generate a spatial QC report](qc-report-spatial.qmd).
-- The package also exposes `ingestion_qc/detect_ingestion_method` and
-  `ingestion_qc/generate_html` as separate components if you want to compute
-  metrics and render as distinct steps.
-- Read the report to choose the `rna_min_counts` / `rna_max_counts` /
-  `max_fraction_mito` thresholds you'll pass to
-  [sample processing](process-samples.qmd).
+- **Ingestion method** (`ingestion_method`) is required and is one of
+  `cellranger_multi`, `xenium`, `cosmx`, or `visium`. For the last three, see
+  [Generate a spatial QC report](qc-report-spatial.qmd). Output from
+  `cellranger_mapping` or `bd_rhapsody` isn't supported.
+- **Gene names** (`var_gene_names`): mitochondrial and ribosomal genes are
+  recognized by their gene symbol. `cellranger_multi` output is indexed by Ensembl
+  ID and keeps the symbols in the `gene_symbol` column, so set
+  `var_gene_names: gene_symbol`. Without it, both fractions are 0 for every cell.
+- **Grouping** (`obs_metadata`): the `.obs` columns you can group the plots by, such
+  as donor or batch. By default, all text and categorical columns are included.
+- **Ambient RNA** (`run_cellbender: true`): runs CellBender on each sample first and
+  adds its metrics, such as cell probability and background fraction, to the
+  report. It needs unfiltered counts that still contain the empty droplets.
+- **Samples per report** (`max_samples_per_report`): 20 by default, which is also
+  the maximum.
+
+## Choose thresholds
+
+The report is interactive and uses the
+[siqc](https://github.com/openpipelines-bio/siqc) viewer. Enter a minimum or maximum
+for a metric to see how many cells it removes, then apply the filters to update
+the plots and the number of cells that pass.
+
+Pass the thresholds you settle on to [sample processing](process-samples.qmd):
+
+| Metric in the report | `process_samples` arguments |
+|---|---|
+| Total UMI per cell | `rna_min_counts`, `rna_max_counts` |
+| Number of non-zero genes per cell | `rna_min_genes_per_cell`, `rna_max_genes_per_cell` |
+| Fraction UMI of mitochondrial genes per cell | `rna_min_fraction_mito`, `rna_max_fraction_mito` (also set `var_name_mitochondrial_genes`, and `var_gene_names` as above) |
 
 ## Output
 
-A self-contained `qc_report.html` you open in a browser. It doesn't modify the
-data; it informs the thresholds you set next in
-[sample processing](process-samples.qmd).
+- **`output_qc_report`**: one or more self-contained HTML files that you open in a
+  browser. With more samples than `max_samples_per_report`, the samples are divided
+  evenly over several reports: `qc_report_0.html`, `qc_report_1.html`, and so on.
+- **`output_processed_h5mu`**: a folder with one `.h5mu` per sample, with the QC
+  metrics added to `.obs` and `.var`. No cells are removed.
