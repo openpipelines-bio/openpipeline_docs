@@ -64,13 +64,19 @@ argument_groups:
         default: "rna"
   - name: "Output"
     arguments:
+      - name: "--output_layer"
+        type: string
+        required: true
       - name: "--output"
         type: file
         direction: output
         required: true
+  - __merge__: /src/base/device_type_argument.yaml   # --device_type, --managed_memory
 dependencies:
-  - name: transform/normalize_total
-  - name: transform/log1p
+  - name: cpu_gpu_wrappers/preprocessing/normalize_total
+    alias: normalize_total_cpu_or_gpu
+  - name: cpu_gpu_wrappers/preprocessing/log1p
+    alias: log1p_cpu_or_gpu
   - name: transform/delete_layer
 resources:
   - type: nextflow_script
@@ -83,7 +89,12 @@ runners:
 Each entry under `dependencies` is a component (or sub-workflow) the workflow
 calls. Because they are declared here, `viash ns build` compiles them into the
 `target/` modules that `main.nf` uses, so you never write `include` statements
-yourself.
+yourself. An `alias` sets the name you use for the dependency in `main.nf`.
+
+Steps with both a CPU and a GPU version, such as normalization and log1p, are
+called through a wrapper in
+[`cpu_gpu_wrappers`](project-structure.qmd#sec-cpu-gpu-wrappers). The wrapper runs
+the version selected with `--device_type`.
 
 ### The main workflow
 
@@ -98,15 +109,31 @@ workflow run_wf {
 
   main:
   output_ch = input_ch
-    | normalize_total.run(
-        fromState: ["input": "input", "modality": "modality"],
-        args:      ["output_layer": "normalized"],
-        toState:   ["input": "output"]
+    | normalize_total_cpu_or_gpu.run(
+        fromState: [
+          "input": "input",
+          "modality": "modality",
+          "device_type": "device_type",
+          "managed_memory": "managed_memory"
+        ],
+        args:    ["output_layer": "normalized"],
+        toState: ["input": "output"]
       )
-    | log1p.run(
+    | log1p_cpu_or_gpu.run(
+        fromState: [
+          "input": "input",
+          "modality": "modality",
+          "output_layer": "output_layer",
+          "device_type": "device_type",
+          "managed_memory": "managed_memory"
+        ],
+        args:    ["input_layer": "normalized"],
+        toState: ["input": "output"]
+      )
+    | delete_layer.run(
         fromState: ["input": "input", "modality": "modality"],
-        args:      ["input_layer": "normalized"],
-        toState:   ["input": "output"]
+        args:      ["layer": "normalized"],
+        toState:   ["output": "output"]
       )
     | setState(["output"])
 
@@ -117,8 +144,9 @@ workflow run_wf {
 
 Data enters as `[id, state]` tuples, each step reads the fields it needs from the
 state and merges its output back, and `setState` selects the final fields to
-emit. This is the data-state model from
-[Architecture: advanced](../concepts/data-state.qmd) in practice.
+emit. The intermediate steps store their result as `input` for the next step; the
+last one stores it as `output`, which the workflow returns. This is the data-state
+model from [Architecture: advanced](../concepts/data-state.qmd) in practice.
 
 ## Build and run
 

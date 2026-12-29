@@ -18,6 +18,19 @@ it is one component. For example, `src/convert/from_bdrhap_to_h5mu` is the
 `src/workflows/` and are organized into namespaces the same way. Everything in
 `src/` is handled by the same `viash` and `viash ns` [commands](https://viash.io/reference/cli/).
 
+### CPU and GPU wrappers {#sec-cpu-gpu-wrappers}
+
+`openpipeline` and `openpipeline_spatial` have a `src/cpu_gpu_wrappers/` namespace,
+for steps that have both a CPU and a GPU version. Each wrapper is a small workflow
+that runs one of the two, depending on `--device_type`:
+
+- `cpu` (default): the component in the package itself, such as `transform/log1p`.
+- `gpu`: the matching component from `openpipeline_rapids`, such as
+  `preprocessing/log1p`.
+
+When you [create a workflow](creating-workflows.qmd), depend on the wrapper instead
+of on the CPU component, so that the workflow can run on both.
+
 ## Target package
 
 **Target code** is the runnable form built from the source: each component
@@ -28,7 +41,9 @@ always built first. That build happens in two places:
   builds each package from its source and publishes versioned releases to
   [packages.viash-hub.com](https://packages.viash-hub.com). These are the
   official releases the [reference](../reference/index.qmd) documents and that
-  users run; the target code is never committed to the source repository.
+  users run. The target code is not on the `main` branch of the source repository.
+  For `openpipeline`, the release tags on GitHub do include the built `target/`
+  folder, so `nextflow run openpipelines-bio/openpipeline -r <version>` also works.
 - **Locally (for development).** While developing, you build it yourself with
   Viash commands, which write the target code into a `target/` folder in your
   working copy. A fresh clone has no `target/`; it appears only after a local
