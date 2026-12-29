@@ -112,7 +112,7 @@ to end.
   <a class="rcard link" href="turnkey.html" data-type="both">
     <div class="tag"><span class="swatch both"></span>single-cell + spatial</div>
     <h3>Run a turnkey pipeline</h3>
-    <p>All stages in one command, and reference-atlas generation.</p>
+    <p>Process, integrate and annotate in one command, and build a reference atlas.</p>
   </a>
 
 </div>

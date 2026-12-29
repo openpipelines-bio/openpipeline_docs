@@ -7,54 +7,118 @@ order: 70
 [<span class="swatch openpipeline_composed"></span>`openpipeline_composed`]{.pkg-tag .pkg-openpipeline_composed}
 
 The **`openpipeline_composed`** package bundles the individual stages into
-turnkey, end-to-end pipelines. Instead of running
-[ingestion](ingest-10x.qmd) → [processing](process-samples.qmd) →
+turnkey pipelines. Instead of running [processing](process-samples.qmd) →
 [integration](integrate.qmd) → [annotation](annotate.qmd) as separate commands,
-one composed workflow chains them together.
+one composed workflow chains them together. It starts from `.h5mu` files, so
+[ingest](ingest-10x.qmd) your raw data first.
 
 ## The turnkey pipelines
 
 | Workflow | What it does |
 |---|---|
-| [`single_cell/process_integrate_annotate`](../reference/openpipeline_composed/v0.3.0/single_cell/process_integrate_annotate.qmd) | The flagship: process → integrate → annotate in one run. Pick the integration method (Harmony, scVI, Scanorama, BBKNN) and annotation method (CellTypist, `harmony_knn`, scANVI, `scvi_knn`, SingleR). |
+| [`single_cell/process_integrate_annotate`](../reference/openpipeline_composed/v0.3.0/single_cell/process_integrate_annotate.qmd) | The flagship: process → integrate → annotate in one run. Pick one or more integration methods (Harmony, scVI, Scanorama, BBKNN) and annotation methods (CellTypist, `harmony_knn`, scANVI, `scvi_knn`, SingleR); they run in parallel. |
 | [`single_cell/parallel_integration`](../reference/openpipeline_composed/v0.3.0/single_cell/parallel_integration.qmd) | Run several integration methods on the same cohort and compare them. |
 | [`single_cell/parallel_annotation`](../reference/openpipeline_composed/v0.3.0/single_cell/parallel_annotation.qmd) | Run several annotation methods and combine them by **consensus vote**, more robust than any single method. |
-| [`single_cell/parallel_subtyping`](../reference/openpipeline_composed/v0.3.0/single_cell/parallel_subtyping.qmd) | Resolve fine-grained cell states (subtypes) within annotated clusters. |
-
-## Build a reference atlas
-
-Reference-atlas generation is the headline use case for these pipelines. Running
-`process_integrate_annotate` across a large, multi-donor cohort produces **one
-integrated, annotated object** that every later run can consume as the reference
-for [label transfer](annotate.qmd): the annotation methods (`harmony_knn`,
-`scvi_knn`, scANVI/scArches) all map new query cells onto exactly this kind of
-atlas.
-
-Build the atlas once and reuse it everywhere:
-
-- **Integrate the whole cohort** so donor and batch effects are corrected across
-  every sample that will define the reference.
-- **Annotate it**, ideally combining methods with `parallel_annotation`'s
-  consensus vote for labels you can trust as ground truth.
-- **Refine cell states** with `parallel_subtyping` to resolve fine-grained
-  populations before publishing.
-
-The resulting atlas becomes the fixed reference new datasets are annotated
-against, so every downstream analysis speaks the same set of cell-type labels.
+| [`single_cell/parallel_subtyping`](../reference/openpipeline_composed/v0.3.0/single_cell/parallel_subtyping.qmd) | Subtype each major cell type separately, against the reference cells of that same type. |
 
 ## Example: process_integrate_annotate
+
+List your ingested samples in a [`param_list`](process-many-samples.qmd):
+
+```csv
+id,input
+donor_1,donor_1.h5mu
+donor_2,donor_2.h5mu
+```
+
+Then choose the methods. Neither argument has a default, and the run stops with an
+error if you set neither:
 
 ```bash
 nextflow run https://packages.viash-hub.com/vsh/openpipeline_composed.git \
   -r v0.3.0 -latest -profile docker \
   -main-script target/nextflow/single_cell/process_integrate_annotate/main.nf \
   --param_list samples.csv \
+  --integration_methods "harmony;scvi" \
+  --annotation_methods "celltypist;scanvi_scarches" \
+  --reference reference.h5mu \
+  --reference_obs_label cell_type \
+  --output cohort_annotated.h5mu \
   --publish_dir results/
 ```
 
-::: {.callout-note appearance="simple"}
-`openpipeline_composed` pins core `openpipeline` plus `openpipeline_qc` and
-biobox. Check the [reference](../reference/index.qmd) (filter by
-`openpipeline_composed`) for the exact argument list, and its Viash Hub page for
-run instructions.
+The samples are merged into one output file. The trained scVI and scANVI models are saved
+next to it; name their folders with `--output_scvi_model` and `--output_scanvi_model`.
+
+### What the reference needs
+
+`--reference` is an `.h5mu` file with labelled cells, and `--reference_obs_label` names
+the `.obs` column holding the labels. The other settings default to the names
+OpenPipelines uses. Override them if your reference differs:
+
+| Argument | Default | Points to |
+|---|---|---|
+| `--reference_layer_raw_counts` | `.X` | Raw counts |
+| `--reference_layer_lognormalized_counts` | `log_normalized` | Log-normalized counts |
+| `--reference_obs_batch` | `sample_id` | Batch column in `.obs` |
+| `--reference_var_input` | `filter_with_hvg` | Highly variable genes column in `.var` |
+| `--reference_var_gene_names` | `.var` index | Gene names, matching those of your samples |
+
+CellTypist trains on this reference too, unless you pass a pretrained model with
+`--celltypist_model`. It is the only method that can work without a reference; for that,
+see [Annotate cell types](annotate.qmd#example-celltypist).
+
+### Consensus vote
+
+With more than one annotation method, a final vote combines the predictions, weighted by
+each method's probability. The result is in `.obs["consensus_pred"]`, with a score in
+`.obs["consensus_score"]`. Tied cells get no label, unless you set one with
+`--consensus_tie_label`. Turn the vote off with `--run_consensus false`.
+
+The vote compares labels literally, so all methods must use the same label set. Avoid
+combining `--celltypist_model` with reference-based methods: the pretrained model
+has its own labels, which count as different cell types.
+
+::: {.callout-note appearance="simple" title="Based on openpipeline v4.2.0"}
+`openpipeline_composed` v0.3.0 pins core `openpipeline` v4.2.0 and `openpipeline_qc`
+v0.3.0. It has no `--device_type` option for [GPU](gpu.qmd) runs, and combining it with
+files made by `openpipeline` v5 is untested.
 :::
+
+## Build a reference atlas {#generate-a-reference-atlas}
+
+Running `process_integrate_annotate` across a large, multi-donor cohort produces **one
+integrated, annotated object** that later runs can use as the reference for
+[label transfer](annotate.qmd).
+
+The workflow doesn't create labels from scratch. Every annotation method transfers them
+from an existing source, so you need either a labelled reference, such as a public atlas,
+or a pretrained CellTypist model.
+
+- **Integrate the whole cohort** so donor and batch effects are corrected across
+  every sample that will define the atlas.
+- **Annotate it**, ideally with several methods and the consensus vote. Check the
+  labels against known markers before you treat them as ground truth.
+- **Refine cell states** with `parallel_subtyping` to resolve fine-grained
+  populations before publishing.
+
+To use the atlas as the `--reference` of a later `process_integrate_annotate` run, set
+`--reference_obs_label consensus_pred` and `--reference_var_input filter_with_hvg_query`,
+the names this workflow writes.
+
+### Subtype the major cell types
+
+[`parallel_subtyping`](../reference/openpipeline_composed/v0.3.0/single_cell/parallel_subtyping.qmd)
+splits both your data and the reference by major cell type, and annotates each type
+separately. It needs:
+
+- `--obs_major_cell_type`: the `.obs` column with the major cell types in your data,
+  for example `consensus_pred`.
+- `--reference`: a reference labelled at both levels.
+- `--reference_obs_major_cell_type`: the reference column with the major cell types. The
+  names must match those in your data.
+- `--reference_obs_target`: the reference column with the subtype labels.
+- `--annotation_methods`: one or more methods, as above.
+
+A major cell type that is missing from the reference stops the run, unless you set
+`--allow_missing_reference_cell_type`.
