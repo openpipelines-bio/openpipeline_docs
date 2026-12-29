@@ -7,9 +7,8 @@ order: 25
 [<span class="swatch openpipeline_qc"></span>`openpipeline_qc`]{.pkg-tag .pkg-openpipeline_qc}
 
 Spatial data uses the **same** `generate_qc_report` workflow as single-cell data,
-from the `openpipeline_qc` package. The only difference is `--ingestion_method`,
-which tells the report how the data was ingested so it computes the right metrics
-for the platform.
+from the `openpipeline_qc` package. Set `--ingestion_method` to your platform, so
+that the report includes the metrics for that platform.
 
 ## Options
 
@@ -26,10 +25,10 @@ For a [spatially ingested](ingest-spatial.qmd) Xenium object, set
 nextflow run https://packages.viash-hub.com/vsh/openpipeline_qc.git \
   -r v0.4.0 -latest -profile docker \
   -main-script target/nextflow/workflows/generate_qc_report/main.nf \
-  --id cohort_01 \
-  --input cohort_01.h5mu \
+  --id sample_A \
+  --input sample_A.h5mu \
   --ingestion_method xenium \
-  --output_qc_report qc_report.html \
+  --output_qc_report 'qc_report_*.html' \
   --publish_dir results/
 ```
 
@@ -37,12 +36,23 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline_qc.git \
 
 - **`--ingestion_method`** must match your platform: `xenium`, `visium`, or
   `cosmx`.
+- **`--var_gene_names`**: set this to `gene_symbol` for Visium data ingested with
+  Space Ranger, which is indexed by Ensembl ID. Otherwise the mitochondrial and
+  ribosomal fractions are 0. Xenium and CosMx data is already indexed by gene symbol.
+- **CosMx metrics**: the report also shows cell area, aspect ratio, and stain
+  intensities (DAPI, membrane, PanCK, CD45, and CD3). If your `.obs` columns don't
+  have the default names, set `--obs_area`, `--obs_aspect_ratio`, and
+  `--obs_<stain>_stain`; see the
+  [reference](../reference/openpipeline_qc/v0.4.0/workflows/generate_qc_report.qmd).
 - For a whole cohort, pass a [`param_list`](process-many-samples.qmd) with one
-  entry per sample and `ingestion_method` set once as a shared argument.
-- Everything else (metrics, options, and output) is identical to the core
-  [QC report](qc-report.qmd).
+  entry per sample and `ingestion_method` set once as a shared argument, as in the
+  [QC report](qc-report.qmd#example-report-for-a-cohort) example.
+
+The other options work as described in [Generate a QC report](qc-report.qmd#key-choices).
+CellBender metrics are only shown for `cellranger_multi` data.
 
 ## Output
 
-A self-contained `qc_report.html`. Use it to choose thresholds for
-[spatial sample processing](process-spatial.qmd).
+One or more self-contained HTML reports, and a folder with one `.h5mu` per sample
+that includes the QC metrics; see [QC report](qc-report.qmd#output). Use the report to
+choose thresholds for [spatial sample processing](process-spatial.qmd).
