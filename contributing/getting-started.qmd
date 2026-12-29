@@ -14,11 +14,8 @@ These repos hold only source code; the built packages are produced by Viash Hub 
 | `openpipeline` | [github.com/openpipelines-bio/openpipeline](https://github.com/openpipelines-bio/openpipeline) |
 | `openpipeline_spatial` | [github.com/openpipelines-bio/openpipeline_spatial](https://github.com/openpipelines-bio/openpipeline_spatial) |
 | `openpipeline_qc` | [github.com/openpipelines-bio/openpipeline_qc](https://github.com/openpipelines-bio/openpipeline_qc) |
+| `openpipeline_rapids` | [github.com/openpipelines-bio/openpipeline_rapids](https://github.com/openpipelines-bio/openpipeline_rapids) |
 | `openpipeline_composed` | [github.com/openpipelines-bio/openpipeline_composed](https://github.com/openpipelines-bio/openpipeline_composed) |
-
-::: {.callout-note appearance="simple"}
-`openpipeline_rapids` is [coming soon](../guides/gpu.qmd).
-:::
 
 Pick the package you want to contribute to, create your own copy with the
 **Fork** button, then clone your fork and add the original as an `upstream`

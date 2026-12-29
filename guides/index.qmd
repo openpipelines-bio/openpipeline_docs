@@ -139,7 +139,7 @@ to end.
 
   <a class="rcard link" href="gpu.html">
     <h3>Speed up with GPUs</h3>
-    <p>Enable GPU acceleration for GPU-capable components; rapids-singlecell coming soon.</p>
+    <p>Run compute-heavy steps on NVIDIA GPUs.</p>
   </a>
 
 </div>
