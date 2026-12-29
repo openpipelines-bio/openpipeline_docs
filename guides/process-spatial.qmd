@@ -68,6 +68,7 @@ untouched.
   from a [spatial QC report](qc-report-spatial.qmd).
 - Coordinates in `.obsm["spatial"]` are carried through untouched; downstream
   spatial steps (e.g. [niche identification](spatial-niches.qmd)) depend on them.
+- Running on a GPU? See [Speed up with GPUs](gpu.qmd#spatial).
 
 ## Output
 
