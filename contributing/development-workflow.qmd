@@ -56,7 +56,7 @@ viash ns build --parallel -q <namespace>  # one namespace
 ```
 
 This writes runnable containers and Nextflow modules into `target/`. A fresh
-clone has none; `target/` is git-ignored and never committed (see
+clone has none; `target/` is git-ignored, so you never commit it (see
 [Project structure](project-structure.qmd#sec-project-structure)). Rebuild after
 changing anything a workflow depends on.
 
@@ -66,21 +66,36 @@ Test data lives in a remote **S3 bucket**, not in the repository. CI uses
 the exact same resources, so what you run locally matches what CI checks. Each
 package repository declares its own bucket in its [`_viash.yaml`](https://viash.io/reference/packageConfig/), so there is
 nothing to configure. Rather than duplicating the download logic, the core
-`openpipeline` package provides the `sync_test_resources` component. Run it from
-the **root of the repository you are working in**; it reads the local
-`_viash.yaml` and syncs into `resources_test/`:
+`openpipeline` package provides the `sync_test_resources` component. It reads
+`_viash.yaml` and syncs into `resources_test/`. Pass the `_viash.yaml` of the
+**repository you are working in**, so you get that package's own bucket:
+
+::: {.panel-tabset}
+
+## In openpipeline
+
+From the root of the repository:
 
 ```bash
-nextflow run openpipelines-bio/openpipeline \
-  -r v4.2.0 -latest -profile docker \
-  -main-script target/nextflow/download/sync_test_resources/main.nf \
+viash run src/download/sync_test_resources/config.vsh.yaml -- \
   --input _viash.yaml \
   --output .
 ```
 
-::: {.callout-note}
-Use the `openpipeline` version your package pins, and always sync from the
-repository you are working in so you get its own bucket.
+## In another package
+
+From the folder that contains your repository, clone `openpipeline` and run the
+component from that clone. If you already have a clone, skip the first command.
+Replace `<repo>` with the folder of your repository, such as `openpipeline_spatial`:
+
+```bash
+git clone https://github.com/openpipelines-bio/openpipeline.git
+cd openpipeline
+viash run src/download/sync_test_resources/config.vsh.yaml -- \
+  --input ../<repo>/_viash.yaml \
+  --output ../<repo>
+```
+
 :::
 
 With the data in `resources_test/`, you can run components and tests against real

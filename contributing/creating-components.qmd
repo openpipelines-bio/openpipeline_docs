@@ -86,16 +86,21 @@ arguments:
     type: file
     direction: output
     required: true
+__merge__: [., /src/base/h5_compression_argument.yaml]   # adds --output_compression
 resources:
   - type: python_script
     path: script.py
-  - path: /src/utils/setup_logger.py       # shared helpers, merged in
+  - path: /src/utils/setup_logger.py       # shared helpers
+  - path: /src/utils/compress_h5mu.py
 engines:
   - type: docker
     image: python:3.12-slim
     setup:
       - type: python
-        __merge__: [/src/base/requirements/scanpy.yaml, .]
+        __merge__:
+          - /src/base/requirements/anndata_mudata.yaml
+          - /src/base/requirements/scanpy.yaml
+          - .
 runners:
   - type: executable
   - type: nextflow
@@ -108,14 +113,17 @@ A few OpenPipelines habits show up here:
 - `--input`/`--output` are `file` arguments carrying the
   [MuData](../concepts/mudata.qmd) object.
 - A `--modality` argument selects which modality to act on.
-- Shared Python requirements and helper scripts are pulled in with `__merge__`
-  instead of copied.
+- Shared arguments and Python requirements are pulled in with `__merge__` instead
+  of copied. Use `/src/base/requirements/anndata_mudata.yaml` for every Python
+  component that reads or writes MuData, so that all components use the same
+  `anndata` and `mudata` versions.
+- Shared helper scripts from `src/utils/` are listed under `resources`.
 - The `nextflow` runner carries [resource labels](../guides/tune-resources.qmd).
 
 ### The script
 
-The script does the work. OpenPipelines scripts read the MuData object, operate on
-the requested modality, and write it back out. Every script opens with a
+The script does the work. OpenPipelines scripts read the requested modality,
+operate on it, and write it back into the MuData file. Every script opens with a
 `## VIASH START` / `## VIASH END` block so it can be run standalone while iterating
 (see [Build and test locally](development-workflow.qmd)):
 
@@ -125,23 +133,40 @@ import scanpy as sc
 import sys
 
 ## VIASH START
-par = {"input": "input.h5mu", "output": "output.h5mu", "modality": "rna"}
+par = {
+    "input": "input.h5mu",
+    "output": "output.h5mu",
+    "modality": "rna",
+    "output_compression": None,
+}
 meta = {"resources_dir": "src/utils"}
 ## VIASH END
 
 # shared helpers listed under resources are available at runtime
 sys.path.append(meta["resources_dir"])
 from setup_logger import setup_logger
+from compress_h5mu import write_h5ad_to_h5mu_with_compression
 logger = setup_logger()
 
+logger.info("Reading modality %s from %s", par["modality"], par["input"])
 data = mu.read_h5ad(par["input"], mod=par["modality"])
 data.X = sc.pp.log1p(data.X, copy=True)
-data.write_h5mu(par["output"])
+
+logger.info("Writing to %s", par["output"])
+write_h5ad_to_h5mu_with_compression(
+    par["output"], par["input"], par["modality"], data, par["output_compression"]
+)
 ```
+
+`mu.read_h5ad` loads only the requested modality, as an `AnnData` object.
+`write_h5ad_to_h5mu_with_compression` copies the input file to the output and
+replaces only that modality. The other modalities and the global `.obs` and `.var`
+stay as they were. Use this pattern for every component that works on a single
+modality.
 
 Viash replaces the `## VIASH START` / `## VIASH END` block with the real arguments at build time
 and exposes them as `par`; `meta` carries build metadata such as
-`resources_dir`, where the merged helper scripts land. See [Viash variables](https://viash.io/guide/component/variables.html) for the full list.
+`resources_dir`, where the helper scripts land. See [Viash variables](https://viash.io/guide/component/variables.html) for the full list.
 
 ## Build and test
 
