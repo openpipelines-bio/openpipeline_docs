@@ -1,0 +1,49 @@
+---
+title: "Page not found"
+toc: false
+search: false
+---
+
+This page doesn't exist, or it has moved.
+
+- [Workflows overview](/overview/index.qmd): all workflows, from raw data to downstream analysis
+- [Guides](/guides/index.qmd): how to run specific tasks
+- [Reference](/reference/index.qmd): every component and workflow, with its parameters
+
+```{=html}
+<script>
+// Redirect URLs of the previous website that have no page to put an alias on:
+//   /components/modules/<namespace>/<name>.html   -> reference page
+//   /components/workflows/<namespace>/<name>.html -> reference page
+//   /team/<person>/                               -> /team/
+// All other moved pages use `aliases:` in the front matter of their new page.
+(function () {
+  var path = window.location.pathname;
+  if (/^\/team\/./.test(path)) {
+    window.location.replace("/team/");
+    return;
+  }
+  var match = path.match(/^\/components\/(?:modules\/)?(.+?)(?:\.html|\/)?$/);
+  if (!match) return;
+  var name = match[1];
+
+  // Use the most recent openpipeline version that has this component, or the
+  // reference index if none has it.
+  fetch("/reference/versions.json").then(function (response) {
+    return response.json();
+  }).then(function (manifest) {
+    var versions = manifest.openpipeline.versions;
+    var found = Object.keys(versions).filter(function (version) {
+      return versions[version].indexOf(name) !== -1;
+    }).sort(function (a, b) {
+      return b.localeCompare(a, undefined, { numeric: true });
+    });
+    window.location.replace(found.length
+      ? "/reference/openpipeline/" + found[0] + "/" + name + ".html"
+      : "/reference/");
+  }).catch(function () {
+    window.location.replace("/reference/");
+  });
+})();
+</script>
+```

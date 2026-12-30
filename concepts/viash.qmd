@@ -2,6 +2,8 @@
 title: "Viash and Viash Hub"
 description: "How components are built, containerized, tested, and published."
 order: 40
+aliases:
+  - ../more_information/cheat_sheets.html
 ---
 
 OpenPipelines is underpinned by two tools: **Viash**, which is used to create each component, and **Viash Hub**, the platform that builds, tests, and publishes them.

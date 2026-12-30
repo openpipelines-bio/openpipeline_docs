@@ -2,6 +2,8 @@
 title: "Process many samples (param_list)"
 description: "Per-sample arguments plus shared settings in one run."
 order: 82
+aliases:
+  - ../user_guide/parameter_lists.html
 ---
 
 [all packages]{.pkg-tag}

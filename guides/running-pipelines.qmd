@@ -2,6 +2,8 @@
 title: "Running pipelines"
 description: "Launch any OpenPipelines workflow locally, on Seqera Platform, or through Viash Hub."
 order: 80
+aliases:
+  - ../user_guide/running_pipelines.html
 ---
 
 [all packages]{.pkg-tag}

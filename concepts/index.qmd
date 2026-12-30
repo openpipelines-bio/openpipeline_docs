@@ -2,6 +2,11 @@
 title: "How it works"
 description: "The core ideas behind OpenPipelines, and why it works the way it does."
 order: 0
+aliases:
+  - ../fundamentals/index.html
+  - ../fundamentals/concepts.html
+  - ../fundamentals/philosophy.html
+  - ../fundamentals/roadmap.html
 ---
 
 OpenPipelines is a set of modular, containerized workflows for single-cell and

@@ -4,6 +4,7 @@ description: "Workflows offered by OpenPipelines and where they fit in the analy
 order: 60
 aliases:
   - ../workflows/index.html
+  - ../fundamentals/architecture.html
 ---
 
 OpenPipelines takes single-cell and spatial data from raw sequencing output, or from imaging-based spatial platforms, to a processed, standardized dataset.

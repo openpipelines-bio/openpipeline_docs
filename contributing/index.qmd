@@ -20,6 +20,10 @@ listing:
   sort: false
   filter-ui: false
   sort-ui: false
+aliases:
+  - ../user_guide/bug_reports.html
+  - ../more_information/index.html
+  - ../more_information/code_of_conduct.html
 ---
 
 OpenPipelines is open-source. Whether you want to fix a typo, report a bug, or add

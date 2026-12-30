@@ -2,6 +2,8 @@
 title: "Set up your environment"
 description: "Fork a package, then install Viash and Nextflow"
 order: 10
+aliases:
+  - getting_started.html
 ---
 
 ## Fork and clone the repository
