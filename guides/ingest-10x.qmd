@@ -66,6 +66,45 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
   -params-file params.yaml
 ```
 
+::: {.callout-note}
+## Cell Ranger 10.1 (openpipeline v5.0.0 and later)
+
+- **Cell annotation:** Cell Ranger annotates the cell types of human samples by
+  default, with the Pan-Human Azimuth model. To turn this off, set
+  `--skip_cell_annotation true` for `ingestion/cellranger_multi`, or
+  `--disable_cell_annotation true` for the
+  [`mapping/cellranger_count`](../reference/openpipeline/v5.0.0/mapping/cellranger_count.qmd)
+  component.
+- **Chemistries:** `SC3Pv3LT` is no longer supported. `--gex_chemistry`
+  (`cellranger_multi`) now accepts the GEM-X Flex v2 (`Flex-v2-*`), CS1 (`*-CS1`)
+  and on-chip multiplexing (`*-OCM*`) chemistries, and `--chemistry`
+  (`cellranger_mapping`, `cellranger_count`) accepts `SC5PHT`.
+:::
+
+::: {.callout-important}
+## BD Rhapsody 4.0 (openpipeline v5.0.0 and later)
+
+`ingestion/bd_rhapsody` now runs version 4.0 of the BD Rhapsody pipeline (before:
+2.2.1), and the layout of its `.h5mu` output is aligned with the Cell Ranger output:
+
+| Before v5.0.0 | Since v5.0.0 |
+|---|---|
+| Gene symbols as `.var` index | Gene IDs as `.var` index |
+| `.var["gene_name"]` | `.var["gene_symbol"]` |
+| `.var["feature_type"]` | `.var["feature_types"]` |
+| `.var["gene_ids"]` | Removed: use the `.var` index |
+| Sample name in `.obs["sample_id"]` | Sample name in `.obs["sample_name"]` |
+| `.obsm["X_tsne"]`, `.obsm["X_umap"]` | `.obsm["X_tsne_bd_rhapsody"]`, `.obsm["X_umap_bd_rhapsody"]` |
+
+- **TCR and BCR data** are now supported, and stored in the `vdj_t`, `vdj_t_gd` and
+  `vdj_b` modalities. These contain all cell labels; the `putative_cell` column in
+  `.obs` marks the putative cells.
+- **Reference archives** built for an older version of the pipeline may have to be
+  rebuilt with `ingestion/make_reference`.
+- **`mapping/bd_rhapsody`**: if you use this component directly, `--output_mudata`
+  is now the pipeline's `.cellismo` file.
+:::
+
 ## Already have a count matrix?
 
 If your data is already quantified but not in `.h5mu`, convert it (no mapping
@@ -103,13 +142,28 @@ the libraries:
 |---|---|
 | `rna` | RNA count matrix (cells × genes) |
 | `prot` | ADT count matrix, antibody-derived tags (CITE-seq) |
-| `vdj_b` / `vdj_t` | Immune repertoire (B/T cell receptor sequences) |
+| `vdj_b` / `vdj_t` / `vdj_t_gd` | Immune repertoire (B cell, αβ T cell and γδ T cell receptor sequences) |
 | `atac` | Chromatin accessibility (ATAC-seq peaks) |
 | `gdo` | Guide RNA / CRISPR perturbation data |
+| `hto` | Multiplexing Capture counts, such as cell multiplexing oligos (CMOs) |
+| `antigen` | Antigen Capture counts (e.g. BEAM) |
+| `custom` | Counts of `Custom` features from the feature reference |
 
 Raw counts sit in `.X`, cell metadata in `.obs`, and feature metadata in `.var`. No
 filtering has been applied yet: the matrix holds both real cells and empty
 droplets. Next: [sample processing](process-samples.qmd).
+
+::: {.callout-note}
+## Multiplexed samples (openpipeline v5.0.0 and later)
+
+For multiplexed `ingestion/cellranger_multi` runs, such as Flex, the output now
+holds the raw count matrix of each sample instead of the filtered one.
+
+With cell multiplexing oligos (CMOs), Cell Ranger can't assign empty droplets to a
+sample, so there are no raw matrices per sample. Set `--output_filtered_data` for
+these runs to get the filtered matrices, which only hold the called cells. Without
+it, the workflow stops with a `NotImplementedError`.
+:::
 
 ::: {.callout-tip appearance="simple"}
 The multimodal object and its slots (`.X`, `.obs`, `.var`, `.obsm`, `.mod`) are

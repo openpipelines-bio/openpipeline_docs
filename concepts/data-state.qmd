@@ -167,9 +167,9 @@ axis, they pin down exactly what a workflow assumes about its input.
 | multi-sample · unimodal | cohort | one | `rna/rna_multisample`, `prot/prot_multisample` |
 | multi-sample · multimodal | cohort | all together | `integration/harmony_leiden`, … (after `dataflow/merge`) |
 
-The `multiomics` workflows (`process_samples`, and `process_batches` for large
-cohorts) move data between these states, so you rarely wire the transitions by
-hand.
+The `multiomics` workflows move data between these states, so you rarely wire the
+transitions by hand: `process_samples` starts from single samples, and
+`process_batches` from samples that are already concatenated.
 
 ## The object fills up as it flows
 
