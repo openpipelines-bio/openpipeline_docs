@@ -21,8 +21,8 @@ MuData
 │  │   ├─ .obs / .var # cell & feature annotation
 │  │   └─ .obsm/.varm # embeddings, loadings
 │  └─ prot (AnnData)
-├─ .obs   # cross-modality cell annotation (e.g. sample_id)
-└─ .var
+├─ .obs   # all cells across modalities, usually without annotation columns
+└─ .var   # all features across modalities, usually without annotation columns
 ```
 
 ## Anatomy of the object
@@ -38,13 +38,53 @@ each AnnData under `.mod`) and at the top level (across modalities):
 - **`.var`**: metadata for the variables (annotation for the columns of `.X`).
   One row per feature.
 - **`.obs`**: metadata for the observations (annotation for the rows of `.X`).
-  One row per cell. At the top level, `.obs` holds cross-modality cell annotation
-  such as `sample_id`.
+  One row per cell.
 - **`.varm` / `.obsm`**: multi-dimensional variable / observation annotations:
   key → matrix mappings aligned to features (`.varm`, e.g. PCA loadings) or cells
   (`.obsm`, e.g. embeddings like `X_pca`, `X_umap`).
 - **`.uns`**: unstructured annotation, with no dimensional constraints (run
   parameters, color maps, and cluster metadata).
+
+## Where to find annotation columns {#sec-modality-annotation}
+
+Components read and write annotation, such as `sample_id`, QC metrics and cluster
+labels, in the `.obs` and `.var` of a modality. Always look there first:
+
+```python
+import mudata
+
+mdata = mudata.read_h5mu("output.h5mu")
+mdata.mod["rna"].obs["sample_id"]
+```
+
+Since `openpipeline` v5.0.0, these columns are no longer copied to the top-level
+`.obs` and `.var`, so the top level usually has no columns. If you need them
+there, for example to compare modalities, pull them up:
+
+```python
+mdata.pull_obs(["sample_id"])        # adds "rna:sample_id", "prot:sample_id", ...
+mdata.pull_var(["filter_with_hvg"])  # adds "rna:filter_with_hvg"
+```
+
+This copies the current values. If you change a column in a modality afterwards,
+pull it again.
+
+## Versions for reading the output {#sec-reading-versions}
+
+To read files written by `openpipeline` v5.0.0 or later, or `openpipeline_spatial`
+v1.0.0 or later, you need at least:
+
+| Language | Package | Minimum version |
+|---|---|---|
+| Python | [`anndata`](https://anndata.readthedocs.io) | 0.11 |
+| R | [`anndataR`](https://anndatar.scverse.org/) | 1.2.2 |
+
+Older versions can't read the way text columns are stored. In Python, we recommend
+the versions that OpenPipelines itself uses:
+
+```bash
+pip install 'mudata~=0.4.1' 'anndata~=0.13.4'   # needs Python >=3.12
+```
 
 ## Working with other formats
 
