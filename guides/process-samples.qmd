@@ -34,7 +34,9 @@ param_list:
 rna_min_counts: 500
 rna_max_counts: 50000
 rna_min_genes_per_cell: 200
-max_fraction_mito: 0.2
+rna_max_fraction_mito: 0.2
+var_name_mitochondrial_genes: mitochondrial
+var_gene_names: gene_symbol
 publish_dir: results/processed
 ```
 
@@ -85,7 +87,12 @@ see variation across the full cohort:
 
 **Thresholds are dataset-specific.** Inspect the distributions first with a
 [QC report](qc-report.qmd), then set `rna_min_counts` / `rna_max_counts` /
-`rna_min_genes_per_cell` / `max_fraction_mito` at natural breakpoints.
+`rna_min_genes_per_cell` / `rna_max_fraction_mito` at natural breakpoints.
+
+**Mitochondrial filter.** `rna_max_fraction_mito` needs `var_name_mitochondrial_genes`,
+the `.var` column in which the workflow marks the mitochondrial genes. It finds them
+by gene symbol, so if `.var` is indexed by Ensembl ID, set `var_gene_names` to the
+column with the symbols. Otherwise the fraction is 0 for every cell.
 
 **Ambient RNA.** For heavily contaminated data, run
 `cellbender_remove_background` on the raw counts before QC.

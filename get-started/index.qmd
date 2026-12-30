@@ -34,7 +34,7 @@ Nextflow also requires a Java runtime.
 
 ### Java
 
-Java 17+ is recommended (11 is the minimum).
+Java 17 or later (up to 25) is required.
 
 ::: {.panel-tabset}
 
@@ -159,15 +159,15 @@ Each file holds one sample's raw RNA counts.
 Open both in Python with the [`mudata`](https://mudata.readthedocs.io/) package to see what's inside.
 
 Install it into a virtual environment rather than the system Python: most current Linux distributions (and Homebrew's Python on macOS) refuse a plain `pip install` outside one, to keep Python packages isolated from OS-managed dependencies.
-The environment created here stays active for the rest of this tutorial, so later `python` commands don't need to repeat this step.
+The environment created here stays active for the rest of this tutorial, so later `python3` commands don't need to repeat this step.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install 'mudata~=0.3.8' 'anndata~=0.12.16'   # matches openpipeline v4.2.0, needs Python >=3.11
+pip install 'mudata~=0.4.1' 'anndata~=0.13.4'   # matches openpipeline v5.0.0, needs Python >=3.12
 for s in pbmc_1k_v2 pbmc_1k_v3; do
   echo "== $s =="
-  python -c "import mudata; print(mudata.read_h5mu('data/$s.h5mu'))"
+  python3 -c "import mudata; print(mudata.read_h5mu('data/$s.h5mu'))"
 done
 ```
 
@@ -176,17 +176,20 @@ done
 MuData object with n_obs × n_vars = 996 × 33538
   var:  'gene_symbol', 'feature_types', 'genome'
   1 modality
-    rna:  996 × 33538
-      var:  'gene_symbol', 'feature_types', 'genome'
+    rna:        996 × 33538
+      var:      'gene_symbol', 'feature_types', 'genome'
+      layers:   None
 == pbmc_1k_v3 ==
 MuData object with n_obs × n_vars = 1222 × 33538
   var:  'gene_symbol', 'feature_types', 'genome'
   1 modality
-    rna:  1222 × 33538
-      var:  'gene_symbol', 'feature_types', 'genome'
+    rna:        1222 × 33538
+      var:      'gene_symbol', 'feature_types', 'genome'
+      layers:   None
 ```
 
 Each sample is a separate object with a single `rna` modality of raw counts (cells × genes) and gene metadata in `.var`.
+The layer named `None` is the main matrix, `.X`.
 
 ## Process the samples
 
@@ -209,7 +212,9 @@ param_list:
     input: data/pbmc_1k_v3.h5mu
 rna_min_counts: 500           # thresholds you'd normally read off a QC report
 rna_min_genes_per_cell: 200
-max_fraction_mito: 0.2
+rna_max_fraction_mito: 0.2
+var_name_mitochondrial_genes: mitochondrial   # .var column that marks the mitochondrial genes
+var_gene_names: gene_symbol                   # .var column with the gene symbols
 output: pbmc_processed.h5mu
 publish_dir: results/processed
 EOF
@@ -218,15 +223,17 @@ EOF
 Each entry in `param_list` is one sample.
 The `id` field provides a name and the `input` points at the file to process.
 The remaining fields are global parameters applied to all samples.
+The workflow recognizes mitochondrial genes by their symbol (`MT-…`). In this dataset, the genes are indexed by Ensembl ID, so `var_gene_names` points to the column with the symbols.
 If we wanted to use different thresholds for each sample, we could add them to the individual entries in `param_list` instead of the global section.
 The [Process many samples](../guides/process-many-samples.qmd) guide covers the full `param_list` model, and [Generate a QC report](../guides/qc-report.qmd) covers choosing the thresholds.
 
 We then run the workflow with these parameters.
-Notice that we pin a specific version of OpenPipelines (`-r v4.2.0`) to ensure reproducibility.
+Notice that we pin a specific version of OpenPipelines (`-r v5.0.0`) to ensure reproducibility.
+Results differ slightly between versions, so your output won't match runs with v4.x.
 
 ```bash
 nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
-  -r v4.2.0 \
+  -r v5.0.0 \
   -profile docker \
   -main-script target/nextflow/workflows/multiomics/process_samples/main.nf \
   -params-file /tmp/params_process.yaml \
@@ -236,20 +243,19 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
 Inspect the result to see what processing added:
 
 ```bash
-python -c "import mudata; print(mudata.read_h5mu('results/processed/pbmc_processed.h5mu'))"
+python3 -c "import mudata; print(mudata.read_h5mu('results/processed/pbmc_processed.h5mu'))"
 ```
 
 ```text
-MuData object with n_obs × n_vars = 2171 × 33538
-  var:  'genome', 'filter_with_counts', 'gene_symbol', 'feature_types', 'filter_with_hvg', 'obs_mean', 'log1p_obs_mean', 'total_counts', 'log1p_total_counts', 'num_nonzero_obs', 'pct_dropout'
+MuData object with n_obs × n_vars = 2105 × 33538
   1 modality
-    rna:        2171 × 33538
-      obs:      'filter_with_scrublet', 'filter_with_counts', 'scrublet_doublet_score', 'sample_id', 'num_nonzero_vars', 'log1p_num_nonzero_vars', 'total_counts', 'log1p_total_counts', 'pct_of_counts_in_top_50_vars', 'pct_of_counts_in_top_100_vars', 'pct_of_counts_in_top_200_vars', 'pct_of_counts_in_top_500_vars'
-      var:      'genome', 'filter_with_counts', 'gene_symbol', 'feature_types', 'filter_with_hvg', 'obs_mean', 'log1p_obs_mean', 'total_counts', 'log1p_total_counts', 'num_nonzero_obs', 'pct_dropout'
+    rna:        2105 × 33538
+      obs:      'pct_mitochondrial', 'log1p_total_counts_mitochondrial', 'filter_mitochondrial', 'filter_with_scrublet', 'fraction_mitochondrial', 'total_counts_mitochondrial', 'filter_with_counts', 'sample_id', 'scrublet_doublet_score', 'num_nonzero_vars', 'log1p_num_nonzero_vars', 'total_counts', 'log1p_total_counts', 'pct_of_counts_in_top_50_vars', 'pct_of_counts_in_top_100_vars', 'pct_of_counts_in_top_200_vars', 'pct_of_counts_in_top_500_vars'
+      var:      'genome', 'feature_types', 'gene_symbol', 'mitochondrial', 'filter_with_counts', 'filter_with_hvg', 'obs_mean', 'log1p_obs_mean', 'total_counts', 'log1p_total_counts', 'num_nonzero_obs', 'pct_dropout'
       uns:      'log1p', 'neighbors', 'pca_variance'
       obsm:     'X_pca', 'X_umap'
-      varm:     'pca_loadings'
-      layers:   'log_normalized'
+      varm:     'hvg', 'pca_loadings'
+      layers:   'log_normalized', None
       obsp:     'connectivities', 'distances'
 ```
 
@@ -257,7 +263,7 @@ Low-quality cells have been removed and the two samples have been concatenated i
 The `.obs["sample_id"]` column records which sample each cell came from.
 The workflow also added a range of other calculated values:
 
-- Per-cell and per-gene QC metrics (`total_counts`, `pct_dropout`, `scrublet_doublet_score`, …)
+- Per-cell and per-gene QC metrics (`total_counts`, `fraction_mitochondrial`, `pct_dropout`, `scrublet_doublet_score`, …)
 - Normalized counts (`.layers["log_normalized"]`)
 - Highly variable genes (`filter_with_hvg`)
 - PCA (`.obsm["X_pca"]`) and UMAP (`.obsm["X_umap"]`) embeddings
@@ -268,6 +274,7 @@ The workflow also added a range of other calculated values:
 These two samples contain a batch effect we want to correct before further analysis.
 In this example, we use the `integration/harmony_leiden` workflow, but a range of other integration methods are available in OpenPipelines.
 See [Integrate across samples](../guides/integrate.qmd) for details.
+The first run takes longer, because it downloads a container image for Harmony of about 3 GB (10 GB on disk).
 
 ```bash
 # Create a parameters file
@@ -281,7 +288,7 @@ EOF
 
 # Run the integration workflow
 nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
-  -r v4.2.0 \
+  -r v5.0.0 \
   -profile docker \
   -main-script target/nextflow/workflows/integration/harmony_leiden/main.nf \
   -params-file /tmp/params_integrate.yaml \
@@ -291,20 +298,19 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
 Inspect the integrated object the same way:
 
 ```bash
-python -c "import mudata; print(mudata.read_h5mu('results/integrated/pbmc_integrated.h5mu'))"
+python3 -c "import mudata; print(mudata.read_h5mu('results/integrated/pbmc_integrated.h5mu'))"
 ```
 
 ```text
-MuData object with n_obs × n_vars = 2171 × 33538
-  var:  'genome', 'filter_with_counts', 'gene_symbol', 'feature_types', 'filter_with_hvg', 'obs_mean', 'log1p_obs_mean', 'total_counts', 'log1p_total_counts', 'num_nonzero_obs', 'pct_dropout'
+MuData object with n_obs × n_vars = 2105 × 33538
   1 modality
-    rna:        2171 × 33538
-      obs:      'filter_with_scrublet', 'filter_with_counts', 'scrublet_doublet_score', 'sample_id', 'num_nonzero_vars', 'log1p_num_nonzero_vars', 'total_counts', 'log1p_total_counts', 'pct_of_counts_in_top_50_vars', 'pct_of_counts_in_top_100_vars', 'pct_of_counts_in_top_200_vars', 'pct_of_counts_in_top_500_vars', 'harmony_integration_leiden_1.0'
-      var:      'genome', 'filter_with_counts', 'gene_symbol', 'feature_types', 'filter_with_hvg', 'obs_mean', 'log1p_obs_mean', 'total_counts', 'log1p_total_counts', 'num_nonzero_obs', 'pct_dropout'
+    rna:        2105 × 33538
+      obs:      'pct_mitochondrial', 'log1p_total_counts_mitochondrial', 'filter_mitochondrial', 'filter_with_scrublet', 'fraction_mitochondrial', 'total_counts_mitochondrial', 'filter_with_counts', 'sample_id', 'scrublet_doublet_score', 'num_nonzero_vars', 'log1p_num_nonzero_vars', 'total_counts', 'log1p_total_counts', 'pct_of_counts_in_top_50_vars', 'pct_of_counts_in_top_100_vars', 'pct_of_counts_in_top_200_vars', 'pct_of_counts_in_top_500_vars', 'harmony_integration_leiden_1.0'
+      var:      'genome', 'feature_types', 'gene_symbol', 'mitochondrial', 'filter_with_counts', 'filter_with_hvg', 'obs_mean', 'log1p_obs_mean', 'total_counts', 'log1p_total_counts', 'num_nonzero_obs', 'pct_dropout'
       uns:      'harmonypy_integration_neighbors', 'log1p', 'neighbors', 'pca_variance'
       obsm:     'X_leiden_harmony_umap', 'X_pca', 'X_pca_integrated', 'X_umap'
-      varm:     'pca_loadings'
-      layers:   'log_normalized'
+      varm:     'hvg', 'pca_loadings'
+      layers:   'log_normalized', None
       obsp:     'connectivities', 'distances', 'harmonypy_integration_connectivities', 'harmonypy_integration_distances'
 ```
 
