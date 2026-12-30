@@ -40,7 +40,7 @@
           overview: ['batch correction', 'clustering'] },
         { num: 'STEP 04', title: 'Downstream', anchor: 'downstream', kind: 'choice', pick: 'Perform further analysis',
           options: [
-            { name: 'cell-type annotation', options: ['scanvi', 'celltypist', 'singler'], more: ['onclass', 'popv'], moreLabel: 'methods', href: 'guides/index.html' },
+            { name: 'cell-type annotation', options: ['scanvi', 'celltypist', 'singler'], more: ['azimuth', 'onclass', 'popv'], moreLabel: 'methods', href: 'guides/index.html' },
             'differential expression', 'rna velocity', 'cell–cell communication',
           ],
           overview: ['cell-type annotation', 'differential expression', 'rna velocity', 'cell–cell communication'] },
@@ -72,10 +72,11 @@
           overview: ['batch correction', 'clustering'] },
         { num: 'STEP 04', title: 'Downstream', anchor: 'downstream', kind: 'choice', pick: 'Perform further analysis',
           options: [
-            { name: 'cell-type annotation', options: ['scanvi', 'celltypist', 'singler'], more: ['onclass', 'popv'], moreLabel: 'methods', href: 'guides/index.html' },
-            'differential expression', 'cell–cell communication', 'spatial domain clustering', 'spatial niche detection',
+            { name: 'cell-type annotation', options: ['scanvi', 'celltypist', 'singler'], more: ['azimuth', 'onclass', 'popv'], moreLabel: 'methods', href: 'guides/index.html' },
+            { name: 'spatial domains', options: ['leiden (expression + spatial)', 'banksy', 'cellcharter', 'nichecompass'] },
+            'differential expression', 'cell–cell communication',
           ],
-          overview: ['cell-type annotation', 'differential expression', 'cell–cell communication', 'spatial domain clustering', 'spatial niche detection'] },
+          overview: ['cell-type annotation', 'differential expression', 'cell–cell communication', 'spatial domains'] },
       ],
     },
   };
@@ -112,7 +113,7 @@
   if (detailed) {
     var demux = {
       title: 'Demultiplexing', anchor: 'demultiplexing', kind: 'choice', pick: 'Split multiplexed samples', opt: true,
-      options: ['bcl2fastq', 'bcl-convert', 'cellranger mkfastq (deprecated)'],
+      options: ['bcl2fastq', 'bcl-convert', 'cellranger mkfastq'],
     };
     var qcReport = {
       title: 'QC report', anchor: 'qc-report', kind: 'choice', pick: 'Inspect data quality', opt: true,
