@@ -34,15 +34,20 @@ The `ingestion/demux` workflow supports three demultiplexers selected via
 
 - **bcl2fastq**: legacy Illumina tool
 - **BCL Convert**: current Illumina general-purpose demultiplexer
-- **cellranger mkfastq** (deprecated): 10x Genomics wrapper with
-  convenience features for 10x libraries
+- **cellranger mkfastq**: 10x Genomics wrapper with convenience features for 10x
+  libraries (deprecated by 10x Genomics)
+
+Since openpipeline v5.0.0, the `demux/bcl_convert` and `qc/fastqc` components are
+deprecated. `ingestion/demux` still uses them, but to run these tools on their own, use
+[`biobox/bcl_convert`](https://www.viash-hub.com/packages/biobox/latest/components/bcl_convert)
+and [`biobox/fastqc`](https://www.viash-hub.com/packages/biobox/latest/components/fastqc) instead.
 
 If you already have FASTQ files or a pre-built count matrix, skip directly to
 [Ingestion](#ingestion).
 
 | Workflow | Package | Description |
 |---|---|---|
-| [`ingestion/demux`](../reference/openpipeline/v4.2.0/workflows/ingestion/demux.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | BCL → FASTQ demultiplexing (bcl2fastq, BCL Convert, mkfastq (deprecated)) |
+| [`ingestion/demux`](../reference/openpipeline/v4.2.0/workflows/ingestion/demux.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | BCL → FASTQ demultiplexing (bcl2fastq, BCL Convert, or mkfastq) |
 
 ## Ingestion {#ingestion}
 
@@ -119,7 +124,8 @@ A QC report profiles these signals across your dataset so you can choose sensibl
 
 | Workflow | Package | Description |
 |---|---|---|
-| [`qc/spatial_qc`](../reference/openpipeline_spatial/v0.7.0/workflows/qc/spatial_qc.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | QC report for spatial data |
+| [`generate_qc_report`](../reference/openpipeline_qc/v0.4.0/workflows/generate_qc_report.qmd) | [<span class="swatch openpipeline_qc"></span>`openpipeline_qc`]{.pkg-tag .pkg-openpipeline_qc} | Key QC metrics rendered as a report, including platform-specific metrics |
+| [`qc/spatial_qc`](../reference/openpipeline_spatial/v0.7.0/workflows/qc/spatial_qc.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | Add QC metrics to the `.h5mu` file, without a report |
 
 :::
 
@@ -172,6 +178,7 @@ OpenPipelines supports several integration methods operating on different data r
 | [`integration/scanorama_leiden`](../reference/openpipeline/v4.2.0/workflows/integration/scanorama_leiden.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | Scanorama | Mutual-nearest-neighbor integration (panorama stitching) |
 | [`integration/bbknn_leiden`](../reference/openpipeline/v4.2.0/workflows/integration/bbknn_leiden.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | BBKNN | Batch-balanced neighbor graph; produces no corrected embedding |
 | [`integration/totalvi_leiden`](../reference/openpipeline/v4.2.0/workflows/integration/totalvi_leiden.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | totalVI | Joint RNA + protein (CITE-seq) model; corrects both modalities |
+| [`integration/totalvi_scarches_leiden`](../reference/openpipeline/v4.2.0/workflows/integration/totalvi_scarches_leiden.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | totalVI + scArches | Maps an RNA + protein (CITE-seq) dataset onto a reference dataset |
 | [`single_cell/parallel_integration`](../reference/openpipeline_composed/v0.3.0/single_cell/parallel_integration.qmd) | [<span class="swatch openpipeline_composed"></span>`openpipeline_composed`]{.pkg-tag .pkg-openpipeline_composed} | multiple | Runs several of the above methods on the same input and merges their outputs |
 
 ## Downstream {#downstream}
@@ -193,8 +200,26 @@ Which tool to use depends on the available references, the tissue, and the biolo
 | [`annotation/harmony_knn`](../reference/openpipeline/v4.2.0/workflows/annotation/harmony_knn.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | KNN label transfer from a reference atlas |
 | [`annotation/scvi_knn`](../reference/openpipeline/v4.2.0/workflows/annotation/scvi_knn.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | KNN label transfer using scVI latent space |
 | [`annotation/scanvi_scarches`](../reference/openpipeline/v4.2.0/workflows/annotation/scanvi_scarches.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | scANVI/scArches label transfer |
-| [`annotation/celltypist`](../reference/openpipeline/v4.2.0/workflows/annotation/celltypist.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | CellTypist marker-based annotation |
+| [`annotation/celltypist`](../reference/openpipeline/v4.2.0/workflows/annotation/celltypist.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | CellTypist classifier: pretrained, or trained on your own reference |
+| [`annotation/azimuth`](../reference/openpipeline/v5.0.0/workflows/annotation/azimuth.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | Azimuth mapping onto a curated or custom reference (openpipeline v5.0.0 and later) |
 | [`single_cell/parallel_annotation`](../reference/openpipeline_composed/v0.3.0/single_cell/parallel_annotation.qmd) | [<span class="swatch openpipeline_composed"></span>`openpipeline_composed`]{.pkg-tag .pkg-openpipeline_composed} | Run several annotation methods at once and take a consensus vote across them |
+
+### Spatial domains {#spatial-domains}
+
+Spatial domains, or niches, are tissue regions with a similar expression profile or cell composition.
+These workflows identify them in processed spatial data, each with a different method.
+They are available from openpipeline_spatial v1.0.0; before, NicheCompass was the only method, as `niche/nichecompass_leiden`.
+
+::: {.callout-tip appearance="simple" title="Guides"}
+[Identify spatial niches](../guides/spatial-niches.qmd) covers the NicheCompass workflow.
+:::
+
+| Workflow | Package | Method | Description |
+|---|---|---|---|
+| [`spatial_domains/spatial_expression_leiden`](../reference/openpipeline_spatial/v1.0.0/workflows/spatial_domains/spatial_expression_leiden.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | Leiden | Clusters on a combination of the expression and spatial neighbor graphs |
+| [`spatial_domains/banksy_leiden`](../reference/openpipeline_spatial/v1.0.0/workflows/spatial_domains/banksy_leiden.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | BANKSY | Clusters on the expression of each cell and its neighborhood; can also refine cell types |
+| [`spatial_domains/scvi_cellcharter`](../reference/openpipeline_spatial/v1.0.0/workflows/spatial_domains/scvi_cellcharter.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | CellCharter | Aggregates scVI embeddings over each cell's neighborhood, then clusters them |
+| [`spatial_domains/nichecompass_leiden`](../reference/openpipeline_spatial/v1.0.0/workflows/spatial_domains/nichecompass_leiden.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | NicheCompass | Learns an embedding from gene programs and spatial neighbors, then clusters it |
 
 ### Other analyses {#other-analyses}
 
@@ -207,12 +232,10 @@ See these guides for more details on specific tasks:
 - [Run differential expression](../guides/differential-expression.qmd)
 - [Estimate RNA velocity](../guides/rna-velocity.qmd)
 - [Infer cell-cell communication](../guides/cell-cell-communication.qmd)
-- [Identify spatial niches](../guides/spatial-niches.qmd)
 :::
 
 | Workflow / component | Package | Description |
 |---|---|---|
-| [`niche/nichecompass_leiden`](../reference/openpipeline_spatial/v0.7.0/workflows/niche/nichecompass_leiden.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | NicheCompass niche identification (spatial only) |
 | [`velocity/scvelo`](../reference/openpipeline/v4.2.0/velocity/scvelo.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | RNA velocity (scVelo) |
 | [`interpret/lianapy`](../reference/openpipeline/v4.2.0/interpret/lianapy.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | Cell-cell communication (LIANA) |
 | [`differential_expression/pseudobulk_deseq2`](../reference/openpipeline/v4.2.0/workflows/differential_expression/pseudobulk_deseq2.qmd) | [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline} | Pseudobulk differential expression (DESeq2) |
