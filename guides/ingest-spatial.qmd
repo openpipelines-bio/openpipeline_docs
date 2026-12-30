@@ -1,6 +1,6 @@
 ---
 title: "Ingest spatial data"
-description: "From spatial platform output to a spatial H5MU with coordinates."
+description: "From spatial platform output to a spatial H5MU or SpatialData object."
 order: 15
 ---
 
@@ -11,6 +11,10 @@ Spatial ingestion lives in **`openpipeline_spatial`** (which pins core
 keeps each spot's or cell's location in `.obsm["spatial"]`, ready for a
 [spatial QC report](qc-report-spatial.qmd) and
 [spatial sample processing](process-spatial.qmd).
+
+For Visium HD, and if you want to keep the images and segmentations, the result is a
+[SpatialData](../concepts/mudata.qmd#sec-spatialdata) object (`.zarr`) instead. You
+[convert it to `.h5mu`](#sec-visium-hd) before QC and processing.
 
 ## Options
 
@@ -25,6 +29,15 @@ imaging-based platforms are converted from the vendor's output:
 | [`convert/from_cosmx_to_h5mu`](../reference/openpipeline_spatial/v0.7.0/convert/from_cosmx_to_h5mu.qmd) | CosMx |
 | [`convert/from_cells2stats_to_h5mu`](../reference/openpipeline_spatial/v0.7.0/convert/from_cells2stats_to_h5mu.qmd) | Element AVITI24 (cells2stats) |
 | [`convert/from_spatialdata_to_h5mu`](../reference/openpipeline_spatial/v0.7.0/convert/from_spatialdata_to_h5mu.qmd) | You already have a SpatialData object |
+
+These produce a SpatialData object (`.zarr`):
+
+| Workflow / technology | Use when |
+|---|---|
+| [`ingestion/spaceranger_hd_mapping`](../reference/openpipeline_spatial/v1.0.0/workflows/ingestion/spaceranger_hd_mapping.qmd) | Visium HD: map FASTQs and segment cells with Space Ranger |
+| [`convert/from_spaceranger_hd_to_spatialdata`](../reference/openpipeline_spatial/v1.0.0/convert/from_spaceranger_hd_to_spatialdata.qmd) | Visium HD: you already have Space Ranger output |
+| [`convert/from_spaceranger_to_spatialdata`](../reference/openpipeline_spatial/v1.0.0/convert/from_spaceranger_to_spatialdata.qmd) | Visium: you want to keep the tissue images |
+| [`convert/from_xenium_to_spatialdata`](../reference/openpipeline_spatial/v1.0.0/convert/from_xenium_to_spatialdata.qmd) | Xenium: you want to keep the images, cell boundaries and transcripts, for example to redo the segmentation |
 
 The [Workflows overview](../overview/index.qmd) shows where these fit.
 
@@ -54,6 +67,63 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline_spatial.git \
   -params-file params.yaml
 ```
 
+## Example: Visium HD {#sec-visium-hd}
+
+Visium HD takes three steps, because the mapping workflow produces a SpatialData
+object. If you already have Space Ranger output, use
+`convert/from_spaceranger_hd_to_spatialdata` for step 1.
+
+**1. Map the reads.** `ingestion/spaceranger_hd_mapping` runs Space Ranger, which also
+segments the cells on the H&E image:
+
+```yaml
+# params_hd.yaml
+id: sample_A
+input: fastq/sample_A/*_R*.fastq.gz
+cytaimage: images/sample_A_cytassist.tif
+image: images/sample_A_he.tif
+gex_reference: reference_gex/
+probe_set: Visium_Human_Transcriptome_Probe_Set_v2.0_GRCh38-2020-A.csv   # leave out for Visium HD 3'
+output_raw: sample_A_spaceranger
+output_spatialdata: sample_A.zarr
+publish_dir: results/ingestion
+```
+
+```bash
+nextflow run https://packages.viash-hub.com/vsh/openpipeline_spatial.git \
+  -r v1.0.1 -latest -profile docker \
+  -main-script target/nextflow/workflows/ingestion/spaceranger_hd_mapping/main.nf \
+  -params-file params_hd.yaml
+```
+
+**2. Add the cell coordinates.** The segmented cells only have outlines.
+[`dataflow/derive_obsm_spatial_from_shapes`](../reference/openpipeline_spatial/v1.0.0/dataflow/derive_obsm_spatial_from_shapes.qmd)
+stores the center of each cell in `.obsm["spatial"]`, which the spatial workflows need:
+
+```bash
+nextflow run https://packages.viash-hub.com/vsh/openpipeline_spatial.git \
+  -r v1.0.1 -latest -profile docker \
+  -main-script target/nextflow/dataflow/derive_obsm_spatial_from_shapes/main.nf \
+  --id sample_A \
+  --input results/ingestion/sample_A.zarr \
+  --output sample_A_coordinates.zarr \
+  --publish_dir results/ingestion
+```
+
+**3. Convert to MuData.**
+
+```bash
+nextflow run https://packages.viash-hub.com/vsh/openpipeline_spatial.git \
+  -r v1.0.1 -latest -profile docker \
+  -main-script target/nextflow/convert/from_spatialdata_to_h5mu/main.nf \
+  --id sample_A \
+  --input results/ingestion/sample_A_coordinates.zarr \
+  --output sample_A.h5mu \
+  --publish_dir results/ingestion
+```
+
+`sample_A.h5mu` is ready for [spatial sample processing](process-spatial.qmd).
+
 ## Key choices
 
 - **Imaging-based platforms**: Xenium, CosMx, and AVITI24 start from the vendor's
@@ -61,11 +131,16 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline_spatial.git \
 - **Sequencing-based platforms**: Visium can be mapped from FASTQs with
   `spaceranger_mapping`, or converted from existing Space Ranger output with
   `from_spaceranger_to_h5mu`.
+- **Visium HD: cells or bins**: by default you get one table with the segmented cells.
+  Set `mode: bins` in step 1 to get square bins instead (8 µm, or the sizes in
+  `bin_size`). Bins already have coordinates, so skip step 2. With several bin sizes,
+  each one is a table, for example `square_008um`; select it with `--input_table` in
+  step 3.
 - **A whole cohort in one run**: pass a [`param_list`](process-many-samples.qmd)
   with one entry per sample.
 
 ## Output
 
-Each sample becomes one spatial `.h5mu`: raw counts in `.X`, and per-spot (or
+Each sample ends up as one spatial `.h5mu`: raw counts in `.X`, and per-spot (or
 per-cell) coordinates preserved in `.obsm["spatial"]`, which every downstream
 spatial step relies on. Next: [spatial QC report](qc-report-spatial.qmd).
