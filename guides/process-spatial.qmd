@@ -49,10 +49,7 @@ aren't droplets, so Scrublet doesn't apply).
 distribution:
 
 - **Count-based**: drop spots/cells whose total counts or detected features fall
-  outside a defined range.
-- **Quantile-based**: derive thresholds from the data's own distribution rather
-  than fixed cutoffs.
-- **Feature-based**: keep or drop cells based on specific features or feature sets.
+  outside a defined range, and features detected in too few spots/cells.
 - **Mitochondrial/ribosomal fraction**: remove cells with a high fraction of
   mitochondrial or ribosomal counts.
 
