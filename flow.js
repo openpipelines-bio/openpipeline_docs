@@ -54,7 +54,7 @@
       stages: [
         { num: 'STEP 01', title: 'Ingestion', anchor: 'ingestion', kind: 'choice', pick: 'Convert raw data to a standard format',
           options: ['spaceranger_mapping', 'spaceranger_hd_mapping', 'from_xenium_to_h5mu', 'from_cosmx_to_h5mu', 'from_cells2stats_to_h5mu'],
-          note: 'Or bring your own count matrix',
+          note: 'Or bring your own count matrix. Convert the SpatialData output of spaceranger_hd_mapping to MuData first.',
           overview: ['Visium', 'Visium HD', 'Xenium', 'CosMx', 'AVITI24'], overviewNote: 'Or bring your own count matrix',
           overviewPick: 'Convert raw data to a count matrix. Raw data types:' },
         { num: 'STEP 02', title: 'Process samples', anchor: 'process-samples', kind: 'workflow', pick: 'Normalize, filter, process',

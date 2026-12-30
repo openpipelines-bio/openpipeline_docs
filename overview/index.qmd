@@ -47,6 +47,7 @@ If you already have FASTQ files or a pre-built count matrix, skip directly to
 ## Ingestion {#ingestion}
 
 Ingestion workflows convert raw platform outputs to a standardized MuData (`.h5mu`) format.
+Visium HD is the exception: its workflow produces a [SpatialData](../concepts/mudata.qmd#sec-spatialdata) (`.zarr`) object, which you [convert to MuData](../guides/ingest-spatial.qmd#sec-visium-hd) before processing.
 For single-cell and sequencing-based spatial data (Visium, Visium HD), this involves aligning sequencing reads to a reference genome, assigning them to cells/spatial coordinates, and counting them by UMI.
 Imaging-based spatial platforms (Xenium, CosMx, AVITI24) skip high-throughput library prep and alignment; instead, the vendor's primary output files (matrices, feature locations, and cell segmentation boundaries) are converted to standardized structures.
 
@@ -75,6 +76,7 @@ Imaging-based platforms (Xenium, CosMx, AVITI24) are converted directly from the
 | Workflow / component | Package | Description |
 |---|---|---|
 | [`ingestion/spaceranger_mapping`](../reference/openpipeline_spatial/v0.7.0/workflows/ingestion/spaceranger_mapping.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | Space Ranger mapping for Visium (sequencing-based) |
+| [`ingestion/spaceranger_hd_mapping`](../reference/openpipeline_spatial/v0.7.0/workflows/ingestion/spaceranger_hd_mapping.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | Space Ranger mapping and cell segmentation for Visium HD (sequencing-based) → SpatialData |
 | [`convert/from_spaceranger_to_h5mu`](../reference/openpipeline_spatial/v0.7.0/convert/from_spaceranger_to_h5mu.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | Visium (Space Ranger) output → H5MU |
 | [`convert/from_xenium_to_h5mu`](../reference/openpipeline_spatial/v0.7.0/convert/from_xenium_to_h5mu.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | 10x Xenium output → H5MU (imaging-based) |
 | [`convert/from_cosmx_to_h5mu`](../reference/openpipeline_spatial/v0.7.0/convert/from_cosmx_to_h5mu.qmd) | [<span class="swatch openpipeline_spatial"></span>`openpipeline_spatial`]{.pkg-tag .pkg-openpipeline_spatial} | CosMx output → H5MU (imaging-based) |

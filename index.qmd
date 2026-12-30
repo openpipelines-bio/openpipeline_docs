@@ -36,7 +36,7 @@ anchor-sections: false
         </div>
         <div class="feature">
           <b>Standard multi-omics data format</b>
-          <p>Every component and workflow uses the same format (MuData), so any two can be chained together. All modalities are stored in one place, enabling multimodal analysis.</p>
+          <p>Processing and analysis use one format (MuData), so components and workflows can be chained together. All modalities are stored in one place, enabling multimodal analysis.</p>
         </div>
         <div class="feature">
           <b>Reproducible</b>
@@ -130,7 +130,7 @@ anchor-sections: false
         <a class="infra-card" href="https://mudata.readthedocs.io" target="_blank" rel="noopener">
           <img src="images/mudata-logo.svg" alt="MuData logo">
           <b>MuData</b>
-          <p>One file holds every modality of a dataset, so all components read and write the same format.</p>
+          <p>One file holds every modality of a dataset. It is the standard format for processing and analysis.</p>
         </a>
         <a class="infra-card" href="https://www.nextflow.io" target="_blank" rel="noopener">
           <img src="images/nextflow-logo.svg" alt="Nextflow logo">

@@ -21,9 +21,10 @@ Before starting a new component, browse the
 what you need, or that you can extend.
 :::
 
-- **One common data format.** Every component reads and writes the same
-  [MuData](../concepts/mudata.qmd) object. Any component can therefore slot
-  before or after any other.
+- **One common data format.** Components for processing and analysis read and write
+  a [MuData](../concepts/mudata.qmd) object, so they can be combined freely. Spatial
+  components that need images or segmentations use
+  [SpatialData](../concepts/mudata.qmd#sec-spatialdata) instead.
 - **Location.** A component sits in `src/<namespace>/<component>/`, grouped
   into [namespaces](project-structure.qmd#sec-project-structure) by function, such
   as `convert`, `filter`, or `transform`.

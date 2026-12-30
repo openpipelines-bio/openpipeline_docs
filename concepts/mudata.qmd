@@ -5,7 +5,8 @@ order: 30
 ---
 
 The core data format used by OpenPipelines is the [MuData](https://mudata.readthedocs.io/) object.
-All components read and write this format, providing interoperability and [modularity](modularity.qmd) throughout workflows.
+It is the standard for processing and analysis, providing interoperability and [modularity](modularity.qmd) throughout workflows.
+For spatial data, some ingestion, segmentation and concatenation components use [SpatialData](#sec-spatialdata) instead.
 
 MuData is the multimodal extension of [AnnData](https://anndata.readthedocs.io).
 Within a MuData object, each modality is stored as an AnnData object under the `.mod` slot.
@@ -85,6 +86,47 @@ the versions that OpenPipelines itself uses:
 ```bash
 pip install 'mudata~=0.4.1' 'anndata~=0.13.4'   # needs Python >=3.12
 ```
+
+## SpatialData in openpipeline_spatial {#sec-spatialdata}
+
+[SpatialData](https://spatialdata.scverse.org/en/stable/) stores images, segmentation
+masks, cell shapes and transcripts next to the count matrix, in a Zarr store (a
+`.zarr` folder). `openpipeline_spatial` uses it for the steps that need more than
+counts and coordinates:
+
+| Step | Components | Format |
+|---|---|---|
+| Ingestion | `ingestion/spaceranger_hd_mapping`, `convert/from_*_to_spatialdata` | SpatialData |
+| Segmentation | `segmentation/cellpose_sam`, `segmentation/cellpose3` | SpatialData |
+| Handling SpatialData objects | `dataflow/concatenate_spatialdata`, `dataflow/move_layer_spatialdata`, `dataflow/derive_obsm_spatial_from_shapes` | SpatialData |
+| Processing and analysis | `multiomics/spatial_process_samples`, `qc/spatial_qc`, `spatial_domains/*`, `neighbors/*`, `feature_annotation/*` | MuData |
+
+The `xeniumranger/*` components use neither format: they read and write Xenium
+output folders.
+
+### Tables
+
+The count matrix in a SpatialData object is a **table**: an AnnData object, like a
+modality in MuData. An object can hold several tables, for example one per Visium HD
+bin size. Components use the table named `table`, unless you choose another one with
+`--input_table` or `--output_table`.
+
+### Convert between the formats
+
+- [`convert/from_spatialdata_to_h5mu`](../reference/openpipeline_spatial/v1.0.0/convert/from_spatialdata_to_h5mu.qmd)
+  turns one table into a modality of a MuData object. Images, shapes and other
+  elements are left out, so keep the `.zarr` if you still need them.
+- [`convert/from_h5mu_to_spatialdata`](../reference/openpipeline_spatial/v1.0.0/convert/from_h5mu_to_spatialdata.qmd)
+  turns a modality into a table. Add `--input_spatialdata` to put it into an existing
+  SpatialData object, together with its images and shapes.
+
+See [Visium HD](../guides/ingest-spatial.qmd#sec-visium-hd) for an example.
+
+::: {.callout-note}
+SpatialData objects written by `convert/from_h5mu_to_spatialdata` before
+`openpipeline_spatial` v1.0.0 can't be read by v1.0.0 and later, which use
+SpatialData 0.9.0. Convert the original `.h5mu` file again.
+:::
 
 ## Working with other formats
 
