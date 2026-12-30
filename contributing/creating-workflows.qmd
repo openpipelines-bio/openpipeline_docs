@@ -2,6 +2,8 @@
 title: "Create a workflow"
 description: "Chain components into a VDSL3 Nextflow workflow"
 order: 50
+aliases:
+  - creating_pipelines.html
 ---
 
 A workflow chains components into a multi-step analysis. OpenPipelines workflows are **VDSL3

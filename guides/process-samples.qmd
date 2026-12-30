@@ -2,6 +2,8 @@
 title: "Process samples"
 description: "Per-sample QC and filtering, then cohort normalization and PCA."
 order: 30
+aliases:
+  - ../user_guide/processing.html
 ---
 
 [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline}

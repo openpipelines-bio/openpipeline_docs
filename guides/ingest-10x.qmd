@@ -2,6 +2,8 @@
 title: "Ingest data"
 description: "From raw sequencing output to a per-sample count matrix (H5MU)."
 order: 10
+aliases:
+  - ../user_guide/ingestion.html
 ---
 
 [<span class="swatch openpipeline"></span>`openpipeline`]{.pkg-tag .pkg-openpipeline}

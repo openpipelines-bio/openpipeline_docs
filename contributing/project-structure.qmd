@@ -2,6 +2,8 @@
 title: "Project structure"
 description: "Source code, target packages, and release versioning"
 order: 20
+aliases:
+  - project_structure.html
 ---
 
 ## Source code {#sec-project-structure}

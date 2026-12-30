@@ -2,6 +2,8 @@
 title: "Testing"
 description: "Run component and workflow tests against the test data"
 order: 60
+aliases:
+  - running_tests.html
 ---
 
 Components and workflows are tested with Viash, and CI runs the same tests on

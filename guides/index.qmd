@@ -5,6 +5,9 @@ order: 0
 # not listed in its own sidebar (the "Guides" header names the section),
 # so attach the sidebar explicitly
 sidebar: guides
+aliases:
+  - ../user_guide/index.html
+  - ../user_guide/downstream.html
 ---
 
 Pick a task and get hands-on: the reasoning behind it, a runnable example, and the

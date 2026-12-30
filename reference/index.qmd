@@ -25,6 +25,8 @@ listing:
     page-size: 100000
     filter-ui: false
     sort-ui: false
+aliases:
+  - ../components/index.html
 ---
 
 ::: {.callout-note appearance="simple"}

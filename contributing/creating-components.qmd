@@ -2,6 +2,9 @@
 title: "Create a component"
 description: "Write a Viash component that fits OpenPipelines conventions"
 order: 40
+aliases:
+  - creating_components.html
+  - ../more_information/faq.html
 ---
 
 A component is one step of a workflow: a script plus a `config.vsh.yaml` that
