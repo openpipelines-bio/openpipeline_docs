@@ -95,8 +95,13 @@ nextflow run https://packages.viash-hub.com/vsh/openpipeline.git \
   --publish_dir results/
 ```
 
-For very large cohorts, `process_batches` runs the multi-sample steps on groups
-of samples in parallel before merging, reducing peak memory use.
+`process_samples` runs the multi-sample steps through `process_batches`. If your
+samples are already processed individually and concatenated into one object, you
+can run `process_batches` directly: it splits the object by modality, runs
+normalization, highly variable gene selection and PCA, and merges the modalities
+again. Use it to repeat these steps with other settings, without repeating the
+per-sample QC. Add `--pca_overwrite` if the object already holds a PCA, such as
+the output of `process_samples`.
 
 ## Passing the list through a params-file
 
@@ -130,4 +135,4 @@ Full parameter listings:
 | Workflow / component | Description |
 |---|---|
 | [`multiomics/process_samples`](../reference/openpipeline/v4.2.0/workflows/multiomics/process_samples.qmd) | End-to-end cohort processing |
-| [`multiomics/process_batches`](../reference/openpipeline/v4.2.0/workflows/multiomics/process_batches.qmd) | Batched processing for large cohorts |
+| [`multiomics/process_batches`](../reference/openpipeline/v4.2.0/workflows/multiomics/process_batches.qmd) | Multi-sample steps only, for samples that are already concatenated |
